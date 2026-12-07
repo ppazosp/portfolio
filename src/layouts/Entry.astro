@@ -13,20 +13,47 @@ interface Props {
 }
 
 const { title, description, date, banner, image = banner, body } = Astro.props;
+
+// keep hyphenated words like "super-agent" on one line
+const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span class="nowrap">${w}</span>`);
 ---
 
 <Base title={title} description={description} image={image} type="article">
   <article>
     <header>
       {banner && <img class="banner" src={banner} alt="" loading="eager" />}
-      <h1>{title}</h1>
+      <h1 set:html={nowrapHyphens(title)} />
       {date && (
-        <p class="muted small" style="margin:0">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
-        </p>
+        <div class="byline">
+          <p class="muted small">
+            <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
+          </p>
+          <button class="share" type="button" data-title={title}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+            <span>Share</span>
+          </button>
+        </div>
       )}
     </header>
     <div class="prose"><slot /></div>
     <footer class="end"><a href="/">← Back home</a></footer>
   </article>
 </Base>
+
+<script>
+  // Phones open the system share sheet; elsewhere the link is copied.
+  const button = document.querySelector<HTMLButtonElement>('.share');
+  const label = button?.querySelector('span');
+  button?.addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: button.dataset.title, url }); } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (label) { label.textContent = 'Copied'; setTimeout(() => (label.textContent = 'Share'), 1600); }
+    } catch {}
+  });
+</script>
