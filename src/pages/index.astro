@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tech from '../components/Tech.astro';
 import { work, duration, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
@@ -24,9 +23,7 @@ const allProjects = await projects();
     </p>
     <p>
       Lately my edge is <span class="hl">AI agents</span>: the harness, the sandboxes, durable state and recovery when
-      things break. I build with <Tech name="siPython" label />, <Tech name="siTypescript" label /> and
-      <Tech name="siReact" label />, and lately <Tech name="siSwift" label /> for the Mac, mostly alongside
-      <Tech name="siClaude" label>Claude Code</Tech>.
+      things break.
     </p>
   </div>
 
@@ -56,7 +53,6 @@ const allProjects = await projects();
             <a class="hl" href={`/projects/${p.id}`}>{p.data.title}</a>
             <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>
-          <span class="meta stack">{p.data.stack.map((s) => <Tech name={s} />)}</span>
         </li>
       ))}
     </ul>

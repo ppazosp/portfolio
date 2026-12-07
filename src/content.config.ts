@@ -13,10 +13,9 @@ const schema = z
     banner: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // projects only: one-liner for the home list, icon and stack (simple-icons export names)
+    // projects only: one-liner for the home list and its icon
     tagline: z.string().optional(),
     icon: z.string().optional(),
-    stack: z.array(z.string()).default([]),
   })
   .transform(({ date, published, created, ...rest }) => ({
     ...rest,
