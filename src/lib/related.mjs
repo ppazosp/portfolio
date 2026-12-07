@@ -8,7 +8,7 @@ const enter = {
     hProperties: { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.6', strokeLinecap: 'round', strokeLinejoin: 'round', ariaHidden: 'true' },
     hChildren: [
       { type: 'element', tagName: 'path', properties: { d: 'M5 4v7a4 4 0 0 0 4 4h11' }, children: [] },
-      { type: 'element', tagName: 'path', properties: { d: 'm15 10 5 5-5 5' }, children: [] },
+      { type: 'element', tagName: 'path', properties: { className: ['head'], d: 'm15 10 5 5-5 5' }, children: [] },
     ],
   },
 };

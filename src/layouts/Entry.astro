@@ -40,7 +40,7 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
       )}
     </header>
     <div class="prose"><slot /></div>
-    <footer class="end"><a href="/">← Back home</a></footer>
+    <footer class="end"><a class="back" href="/"><span class="arrow" aria-hidden="true">←</span> Back home</a></footer>
   </article>
 </Base>
 

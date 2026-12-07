@@ -183,6 +183,23 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 
 /* Motion ------------------------------------------------------------------ */
 
+/* icons move on hover, in the spirit of Lucide's animated set */
+.theme svg, .socials svg, .related .head, .back .arrow { transform-box: fill-box; transform-origin: center; }
+/* sun: the rays turn and the core swells; moon: it rocks */
+.theme .rays, .theme .core { transform-box: fill-box; transform-origin: center; transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1); }
+.theme:hover .rays { transform: rotate(90deg); }
+.theme:hover .core { transform: scale(1.12); }
+.theme:hover .moon { animation: rock 600ms ease-in-out; }
+@keyframes rock { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 60% { transform: rotate(8deg); } }
+/* brand marks: a small hop with a tilt */
+.socials a:hover svg { animation: hop 450ms cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-2px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+/* arrows lean the way they point */
+.related .head { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+.related li:hover .head { transform: translateX(2px); }
+.back .arrow { display: inline-block; transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
+.back:hover .arrow { transform: translateX(-3px); }
+
 /* hovers ease instead of snapping */
 button, .socials a, .theme, .prose a {
   transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease;
@@ -216,7 +233,8 @@ header.site { view-transition-name: site-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  a, button, .socials a, .theme, .share, .share * { transition: none !important; }
+  a, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back .arrow { transition: none !important; }
+  .theme .moon, .socials svg { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
