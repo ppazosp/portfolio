@@ -1,32 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
-import { work, writing, projects, formatDate } from '../lib/site';
+import Tech from '../components/Tech.astro';
+import { work, duration, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
 const allProjects = await projects();
 ---
 
 <Base>
-  <p class="intro">
-    I'm an engineer from Galicia, Spain, working at <a href="https://useomnia.com">Omnia</a>. I care about the
-    <a href="/writing/pursue-the-1">0→1</a>: making something that didn't exist before, instead of copying what
-    already works. It rarely looks like a big invention. Usually it's a small edge nobody bothered to push, buried in
-    the unglamorous part of a field. And if I only get to 0.2, that's still ground someone else can build the 1 on.
-    Right now my edge is AI agents: the harness, the sandboxes, durable state, recovery when things break, and making
-    AI-assisted coding something I can trust.
-  </p>
+  <h1>I'm Pablo</h1>
+
+  <div class="intro">
+    <p>
+      I'm an engineer from Galicia, Spain, currently at
+      <a class="hl inline-logo" href="https://useomnia.com"><img src="/logos/omnia.png" alt="" />Omnia</a>.
+      I'm here for the <a class="hl" href="/writing/pursue-the-1">0→1</a>: making something that didn't exist
+      before, instead of copying what already works.
+    </p>
+    <p>
+      It rarely looks like a big invention. Usually it's <span class="hl">a small edge nobody bothered to push</span>,
+      buried in the unglamorous part of a field. And if I only get to 0.2, that's still ground someone else can build
+      the 1 on.
+    </p>
+    <p>
+      Lately my edge is <span class="hl">AI agents</span>: the harness, the sandboxes, durable state and recovery when
+      things break. I build with <Tech name="siPython" label />, <Tech name="siTypescript" label /> and
+      <Tech name="siReact" label />, and lately <Tech name="siSwift" label /> for the Mac, mostly alongside
+      <Tech name="siClaude" label>Claude Code</Tech>.
+    </p>
+  </div>
 
   <section>
     <h2>Work</h2>
-    <ul class="list">
-      {work.map((e) => (
-        <li class="work">
-          <img class="logo" src={e.logo} alt="" width="36" height="36" />
+    <ul class="rows">
+      {work.map((w) => (
+        <li>
           <span class="main">
-            <a href={e.href}>{e.org}</a>
-            <span class="sub">{e.role}</span>
+            <img class="icon" src={w.logo} alt="" width="20" height="20" />
+            <a class="hl" href={w.href}>{w.org}</a>
+            <span class="sep">~</span> {w.role}
           </span>
-          <span class="meta">{e.years}</span>
+          <span class="meta">{w.kind} · {duration(w.from, w.to)}</span>
         </li>
       ))}
     </ul>
@@ -34,13 +48,15 @@ const allProjects = await projects();
 
   <section>
     <h2>Projects</h2>
-    <ul class="list">
+    <ul class="rows">
       {allProjects.map((p) => (
         <li>
           <span class="main">
-            <a href={`/projects/${p.id}`}>{p.data.title}</a>
-            <span class="sub">{p.data.description}</span>
+            {p.data.icon && <img class="icon" src={p.data.icon} alt="" width="20" height="20" />}
+            <a class="hl" href={`/projects/${p.id}`}>{p.data.title}</a>
+            <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>
+          <span class="meta stack">{p.data.stack.map((s) => <Tech name={s} />)}</span>
         </li>
       ))}
     </ul>
@@ -48,10 +64,10 @@ const allProjects = await projects();
 
   <section>
     <h2>Writing</h2>
-    <ul class="list">
+    <ul class="rows">
       {allWriting.map((e) => (
         <li>
-          <span class="main"><a href={`/writing/${e.id}`}>{e.data.title}</a></span>
+          <span class="main"><a class="hl" href={`/writing/${e.id}`}>{e.data.title}</a></span>
           <span class="meta">{formatDate(e.data.date, { year: 'numeric', month: 'short' })}</span>
         </li>
       ))}

@@ -14,5 +14,8 @@
     "@astrojs/rss": "^4.0.12",
     "astro": "^5.16.5",
     "typescript": "^5.9.2"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.40.0"
   }
 }

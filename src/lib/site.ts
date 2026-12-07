@@ -11,11 +11,20 @@ export const site = {
   ] as const,
 };
 
-// TODO(pablo): confirm Omnia role + start year and the OSIX end year.
+// Start dates inferred from git history; TODO(pablo): confirm.
 export const work = [
-  { org: 'Omnia', logo: '/logos/omnia.png', href: 'https://useomnia.com', role: 'Engineer', years: '2026 – now' },
-  { org: 'OSIX Tech', logo: '/logos/osix.png', href: 'https://osix.tech', role: 'CTO & co-founder', years: '2025 – 2026' },
+  { org: 'Omnia', logo: '/logos/omnia.png', href: 'https://useomnia.com', role: 'Engineer', kind: 'full time', from: '2026-06' },
+  { org: 'OSIX Tech', logo: '/logos/osix.png', href: 'https://osix.tech', role: 'CTO & co-founder', kind: 'co-founder', from: '2025-06', to: '2026-06' },
 ];
+
+/** "7 mo", "1 yr", "1 yr 3 mo" between two YYYY-MM months (to defaults to now). */
+export function duration(from: string, to?: string) {
+  const [fy, fm] = from.split('-').map(Number);
+  const end = to ? to.split('-').map(Number) : [new Date().getUTCFullYear(), new Date().getUTCMonth() + 1];
+  const months = Math.max(1, (end[0] - fy) * 12 + (end[1] - fm));
+  const y = Math.floor(months / 12), m = months % 12;
+  return [y && `${y} yr`, m && `${m} mo`].filter(Boolean).join(' ');
+}
 
 export async function writing() {
   return (await getCollection('writing', (e) => !e.data.draft)).sort(
