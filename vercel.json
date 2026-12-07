@@ -1,0 +1,11 @@
+{
+  "redirects": [
+    { "source": "/posts", "destination": "/", "permanent": true },
+    { "source": "/posts/:slug", "destination": "/writing/:slug", "permanent": true },
+    { "source": "/projects", "destination": "/", "permanent": true },
+    { "source": "/(p|P)rojects/(a|A)grex", "destination": "https://agrex.ppazosp.dev", "permanent": true },
+    { "source": "/projects/gitisle", "destination": "https://gitisle.ppazosp.dev", "permanent": true },
+    { "source": "/Projects", "destination": "/", "permanent": true },
+    { "source": "/index.xml", "destination": "/rss.xml", "permanent": true }
+  ]
+}
