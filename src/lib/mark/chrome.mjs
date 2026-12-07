@@ -65,12 +65,30 @@ function needle(a, b, width, u, shift = 0) {
 const stops = (list) => list.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`).join('');
 
 // glass environment: white sky, periwinkle, a deep indigo horizon, icy ground
-const SPINE = [[0, '#ffffff'], [0.15, '#dbe7ff'], [0.36, '#93a5dc'], [0.46, '#3b3f80'], [0.53, '#1c1d4d'], [0.62, '#6c80d4'], [0.8, '#d2e2ff'], [1, '#9ea2e6']];
-const BEVEL = [[0, '#a9b6ee'], [0.22, '#f2f7ff'], [0.42, '#ffffff'], [0.52, '#bac7f3'], [0.6, '#4b5099'], [0.76, '#a7bdf6'], [1, '#f0f4ff']];
-const ROD = [[0, '#b6c4f2'], [0.14, '#ffffff'], [0.27, '#e8efff'], [0.42, '#8a98da'], [0.55, '#272a5f'], [0.68, '#5465b4'], [0.86, '#b8cbf6'], [1, '#7782c8']];
-const WALL = [[0, '#2a2f6e'], [1, '#12143a']];
+// a palette: the environment reflected by each facet, the side wall, the halo
+// and the colour of the glowing lines. GLASS is the original indigo glass.
+export const GLASS = {
+  spine: [[0, '#ffffff'], [0.15, '#dbe7ff'], [0.36, '#93a5dc'], [0.46, '#3b3f80'], [0.53, '#1c1d4d'], [0.62, '#6c80d4'], [0.8, '#d2e2ff'], [1, '#9ea2e6']],
+  bevel: [[0, '#a9b6ee'], [0.22, '#f2f7ff'], [0.42, '#ffffff'], [0.52, '#bac7f3'], [0.6, '#4b5099'], [0.76, '#a7bdf6'], [1, '#f0f4ff']],
+  rod: [[0, '#b6c4f2'], [0.14, '#ffffff'], [0.27, '#e8efff'], [0.42, '#8a98da'], [0.55, '#272a5f'], [0.68, '#5465b4'], [0.86, '#b8cbf6'], [1, '#7782c8']],
+  wall: [[0, '#2a2f6e'], [1, '#12143a']],
+  iris: [[0, '#7ff3ff'], [0.35, '#a99bff'], [0.65, '#ff9fd8'], [1, '#bfe9ff']],
+  line: '#e4f1ff',
+};
+// STEEL: neutral chrome, no hue. Every environment is built from five tones,
+// light to dark: sky, highlight, mid, horizon, ground.
+const env = ([w, l, m, d, k]) => ({
+  spine: [[0, w], [0.15, l], [0.36, m], [0.46, d], [0.53, k], [0.62, m], [0.8, l], [1, m]],
+  bevel: [[0, m], [0.22, l], [0.42, w], [0.52, l], [0.6, d], [0.76, m], [1, l]],
+  rod: [[0, m], [0.14, w], [0.27, l], [0.42, m], [0.55, k], [0.68, d], [0.86, l], [1, m]],
+  wall: [[0, d], [1, k]],
+});
+export const STEEL = {
+  ...env(['#ffffff', '#e4e6e9', '#a3a8ae', '#44484e', '#17191c']),
+  iris: [[0, '#f2f4f7'], [0.5, '#9aa1a9'], [1, '#e9ecf0']],
+  line: '#f4f6f8',
+};
 const DEPTH = [[0, '#ffffff', 0.16], [0.42, '#ffffff', 0], [0.55, '#000000', 0], [1, '#05061a', 0.45]];
-const IRIS = [[0, '#7ff3ff'], [0.35, '#a99bff'], [0.65, '#ff9fd8'], [1, '#bfe9ff']];
 
 export const timing = {
   blade: { start: 0, stagger: 0.26, dur: 0.18, travel: 2.2 },  // travel: how far left it starts, in view widths
@@ -82,7 +100,8 @@ export const timing = {
   sweep: { start: 1.05, dur: 0.5 },
 };
 
-export function svg({ animate = false, freezeAt = null } = {}, id = 'ppp') {
+export function svg({ animate = false, freezeAt = null, palette = {} } = {}, id = 'ppp') {
+  const pal = { ...GLASS, ...palette };
   const [vx, vy, vw, vh] = view;
   const big = `x="${n(vx - H)}" y="${n(vy - H)}" width="${n(vw + 2 * H)}" height="${n(vh + 2 * H)}"`;
   const at = (k) => `translate(${offsets[k].map(n).join(' ')})`;
@@ -179,12 +198,12 @@ ${sel} *{animation-play-state:paused!important}` : ''}
 <clipPath id="${id}-near"><rect x="${n(-H)}" y="${n(-h - H)}" width="${n(4 * H)}" height="${n(h + H)}"/></clipPath>
 <clipPath id="${id}-far"><rect x="${n(-H)}" y="0" width="${n(4 * H)}" height="${n(h + H)}"/></clipPath>
 <clipPath id="${id}-needle"><path d="${lineD}"/></clipPath>
-<linearGradient id="${id}-spine" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(SPINE)}</linearGradient>
-<linearGradient id="${id}-bevel" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(BEVEL)}</linearGradient>
+<linearGradient id="${id}-spine" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(pal.spine)}</linearGradient>
+<linearGradient id="${id}-bevel" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(pal.bevel)}</linearGradient>
 <linearGradient id="${id}-depth" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(DEPTH)}</linearGradient>
-<linearGradient id="${id}-wall" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(WALL)}</linearGradient>
-<linearGradient id="${id}-rod" gradientUnits="userSpaceOnUse" x1="${n(lit[0])}" y1="${n(lit[1])}" x2="${n(dark[0])}" y2="${n(dark[1])}">${stops(ROD)}</linearGradient>
-<linearGradient id="${id}-iris" gradientUnits="userSpaceOnUse" x1="${n(vx)}" y1="${n(vy)}" x2="${n(vx + vw)}" y2="${n(vy + vh)}">${stops(IRIS)}</linearGradient>
+<linearGradient id="${id}-wall" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-h)}" x2="0" y2="${n(h)}">${stops(pal.wall)}</linearGradient>
+<linearGradient id="${id}-rod" gradientUnits="userSpaceOnUse" x1="${n(lit[0])}" y1="${n(lit[1])}" x2="${n(dark[0])}" y2="${n(dark[1])}">${stops(pal.rod)}</linearGradient>
+<linearGradient id="${id}-iris" gradientUnits="userSpaceOnUse" x1="${n(vx)}" y1="${n(vy)}" x2="${n(vx + vw)}" y2="${n(vy + vh)}">${stops(pal.iris)}</linearGradient>
 <linearGradient id="${id}-sweepg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${n(sweepW)}" y2="0">
   <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
 </linearGradient>
@@ -205,8 +224,8 @@ ${motionBlur(`${id}-mbn`, `x="${n(m[0] - len / 2 - 3 * H)}" y="${n(m[1] - W - H)
     `<path d="${blade}" fill="url(#${id}-depth)"/>` +
     `<g filter="url(#${id}-bloom)">` +
     `<path d="${grind}" fill="#fff" opacity="0.85"/>` +
-    `<path d="${edge}" fill="#eaf6ff"/>` +
-    `<path d="${blade}" fill="none" stroke="#e4f1ff" stroke-opacity="0.8" stroke-width="${n(H / 130)}"/>` +
+    `<path d="${edge}" fill="${pal.line}"/>` +
+    `<path d="${blade}" fill="none" stroke="${pal.line}" stroke-opacity="0.8" stroke-width="${n(H / 130)}"/>` +
     `<path d="${crest}" fill="#fff" clip-path="url(#${id}-near)"/>` +
     `</g></g>`;
   const silhouette = (k, clip, fill) =>
@@ -215,10 +234,10 @@ ${motionBlur(`${id}-mbn`, `x="${n(m[0] - len / 2 - 3 * H)}" y="${n(m[1] - W - H)
   const needleBody =
     `<path d="${lineD}" fill="url(#${id}-rod)" fill-opacity="0.95"/>` +
     `<g clip-path="url(#${id}-needle)">` +
-    `<path d="${rim}" fill="#cfe6ff" opacity="0.6" filter="url(#${id}-glint)"/>` +
+    `<path d="${rim}" fill="${pal.line}" opacity="0.6" filter="url(#${id}-glint)"/>` +
     `<path d="${spec}" fill="#fff" filter="url(#${id}-bloom)"/>` +
     `</g>` +
-    `<path d="${lineD}" fill="none" stroke="#e4f1ff" stroke-opacity="0.8" stroke-width="${n(H / 130)}" filter="url(#${id}-bloom)"/>`;
+    `<path d="${lineD}" fill="none" stroke="${pal.line}" stroke-opacity="0.8" stroke-width="${n(H / 130)}" filter="url(#${id}-bloom)"/>`;
 
   // shadows only land on what is behind their caster. Receivers that are the
   // needle use its resting place: those shadows appear once it has landed.

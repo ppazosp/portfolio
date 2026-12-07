@@ -1,12 +1,12 @@
 ---
-// The PPP mark in glass chrome: three tilted rings threaded on a needle.
+// The PPP mark in steel chrome: three tilted rings threaded on a needle.
 // Generated at build time from the construction in lib/mark. With `animate`,
 // the blades slash in and the needle stabs through (CSS only, skipped under
 // prefers-reduced-motion).
-import { svg } from '../lib/mark/chrome.mjs';
+import { svg, STEEL } from '../lib/mark/chrome.mjs';
 
 interface Props { animate?: boolean }
 const { animate = false } = Astro.props;
-const markup = svg({ animate }, animate ? 'ppa' : 'pps').replace('<svg ', '<svg aria-hidden="true" class="ppp" ');
+const markup = svg({ animate, palette: STEEL }, animate ? 'ppa' : 'pps').replace('<svg ', '<svg aria-hidden="true" class="ppp" ');
 ---
 <Fragment set:html={markup} />
