@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import Analytics from '@vercel/analytics/astro';
 import { site } from '../lib/site';
 
 interface Props {
@@ -49,5 +50,7 @@ const ogImage = new URL(image, Astro.site);
       <Header />
       <slot />
     </main>
+    <!-- Vercel Web Analytics: page views, no cookies -->
+    <Analytics />
   </body>
 </html>
