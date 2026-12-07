@@ -1,7 +1,7 @@
-@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; }
 @font-face { font-family: 'Geist'; src: url('/fonts/geist-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: block; }
 
 :root {
   --bg: #ffffff;
@@ -243,20 +243,9 @@ button, .socials a, .theme, .prose a {
   transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease;
 }
 
-/* page changes: the old page fades out quickly, the new one fades in; the
-   header stays put */
-@view-transition { navigation: auto; }
-header.site { view-transition-name: site-header; }
-::view-transition-old(root) { animation: 90ms ease-in both page-out; }
-::view-transition-new(root) { animation: 160ms ease-out both page-in; }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; } }
-
 /* theme switch: a circle centred on the toggle (see Header.astro) */
 [data-theme-transition]::view-transition-old(root),
 [data-theme-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-/* the header joins the circle instead of being captured on its own */
-[data-theme-transition] header.site { view-transition-name: none; }
 [data-theme-transition="to-light"]::view-transition-old(root) { z-index: 1; }
 [data-theme-transition="to-light"]::view-transition-new(root) { z-index: 2; animation: circle-grow 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 [data-theme-transition="to-dark"]::view-transition-old(root) { z-index: 2; animation: circle-shrink 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
