@@ -122,32 +122,7 @@ h1 { font-family: var(--serif); color: var(--fg); font-size: 2.25rem; font-weigh
 
 /* intro */
 .intro p { margin: 0 0 1.1rem; }
-/* ship ship ship: a boat sails through the words and leaves waves behind (index.astro) */
-.ship { position: relative; }
-.ship p { word-spacing: 0.15em; }
-.ship.live { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-/* --t: 0 is a word, 1 is a wave; the script eases it every frame */
-.ship .w { --t: 0; position: relative; display: inline-block; }
-.ship .w > span { display: inline-block; }
-/* only words the script is moving get the effect, so still text renders crisp */
-.ship .w[style] > span {
-  transform-origin: 50% 100%;
-  opacity: calc(1 - var(--t)); filter: blur(calc(var(--t) * 2.5px));
-  transform: translateY(calc(var(--t) * 0.4em)) scaleY(calc(1 - var(--t) * 0.6));
-}
-.ship .w::after { content: none; }
-.ship .w[style]::after {
-  content: ''; position: absolute; left: -2px; right: -2px; top: 42%; height: 6px; background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 0 6 3T12 3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0 / 12px 6px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 0 6 3T12 3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0 / 12px 6px;
-  opacity: calc(var(--t) * 0.85); transform: scaleY(calc(0.15 + var(--t) * 0.85));
-  clip-path: inset(0 calc((1 - var(--t)) * 50%)); animation: drift 1.4s linear infinite;
-}
-@keyframes drift { to { -webkit-mask-position: 12px 0; mask-position: 12px 0; } }
-.boat { display: none; position: absolute; left: 0; top: 0; width: 22px; height: 17px; color: var(--fg); pointer-events: none; will-change: transform; }
-.boat.afloat { display: block; }
-.boat { transform-origin: 50% 80%; }
-.boat svg { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1); animation: bob 1.8s ease-in-out infinite alternate; }
-@keyframes bob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-1.5px) rotate(4deg); } }
+.intro .boat { width: 1.2em; height: 0.9em; margin-left: 0.25em; vertical-align: -0.1em; color: var(--fg); }
 .intro p:last-child { margin-bottom: 0; }
 
 /* sections */
@@ -287,7 +262,6 @@ header.site { view-transition-name: site-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boat { display: none; }
   a, a.hl::after, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back::before { transition: none !important; }
   .theme .moon, .socials svg { animation: none !important; }
   .reading, .reading * { transition: none !important; animation: none !important; }
