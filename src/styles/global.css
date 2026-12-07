@@ -133,15 +133,19 @@ section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rul
 section > h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 0 0 1rem; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: flex; align-items: center; gap: 1.5rem; padding: 0.45rem 0; }
-.rows .main { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows li { display: flex; align-items: baseline; gap: 1.5rem; padding: 0.45rem 0; }
+/* long titles wrap to a second line (on phones) before they get an ellipsis */
+.rows .main { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .rows .logo { width: 20px; height: 20px; border-radius: 5px; vertical-align: -0.25em; margin-right: 0.55rem; }
+/* rows with a logo hang it in the margin, so a wrapped second line lines up with the text */
+.rows .main:has(> .logo) { padding-left: calc(20px + 0.55rem); }
+.rows .main > .logo { margin-left: calc(-20px - 0.55rem); }
 .rows .sep { margin: 0 0.15rem; opacity: 0.7; }
 .work > li { display: block; padding: 0.45rem 0 0.6rem; }
-.work .org { display: flex; align-items: center; gap: 1.5rem; }
+.work .org { display: flex; align-items: baseline; gap: 1.5rem; }
 .roles { list-style: none; margin: 0.25rem 0 0; padding: 0; }
-.roles li { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0 0.2rem calc(20px + 0.55rem); font-size: 0.9375rem; }
-.roles .enter { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.roles li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.2rem 0 0.2rem calc(20px + 0.55rem); font-size: 0.9375rem; }
+.roles .enter { flex: none; width: 16px; height: 16px; color: var(--muted); align-self: flex-start; margin-top: 0.2em; }
 .roles .main { flex: 1; min-width: 0; color: var(--fg); }
 .roles .meta { margin-left: 0.9rem; }
 .rows .meta { flex: none; font-variant-numeric: tabular-nums; }

@@ -23,7 +23,7 @@ export const work = [
   },
   {
     org: 'OSIX Tech', logo: 'osix' as const, href: 'https://osix.tech',
-    roles: [{ title: 'CTO & co-founder', from: '2025-06', to: '2026-05' }],
+    roles: [{ title: 'CTO & co‑founder', from: '2025-06', to: '2026-05' }],
   },
 ];
 
