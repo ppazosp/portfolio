@@ -13,8 +13,8 @@ export const site = {
 
 // Start dates inferred from git history; TODO(pablo): confirm.
 export const work = [
-  { org: 'Omnia', logo: '/logos/omnia.png', href: 'https://useomnia.com', role: 'Engineer', kind: 'full time', from: '2026-06' },
-  { org: 'OSIX Tech', logo: '/logos/osix.png', href: 'https://osix.tech', role: 'CTO & co-founder', kind: 'co-founder', from: '2025-06', to: '2026-06' },
+  { org: 'Omnia', logo: 'omnia' as const, href: 'https://useomnia.com', role: 'Engineer', kind: 'full time', from: '2026-06' },
+  { org: 'OSIX Tech', logo: 'osix' as const, href: 'https://osix.tech', role: 'CTO & co-founder', kind: 'co-founder', from: '2025-06', to: '2026-06' },
 ];
 
 /** "7 mo", "1 yr", "1 yr 3 mo" between two YYYY-MM months (to defaults to now). */

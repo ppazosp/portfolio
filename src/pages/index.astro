@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
 import { work, duration, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
@@ -12,7 +13,7 @@ const allProjects = await projects();
   <div class="intro">
     <p>
       I'm an engineer from Galicia, Spain, currently at
-      <a class="hl inline-logo" href="https://useomnia.com"><img src="/logos/omnia.png" alt="" />Omnia</a>.
+      <a class="hl inline-logo" href="https://useomnia.com"><Logo name="omnia" class="inline" />Omnia</a>.
       I'm here for the <a class="hl" href="/writing/pursue-the-1">0→1</a>: making something that didn't exist
       before, instead of copying what already works.
     </p>
@@ -33,7 +34,7 @@ const allProjects = await projects();
       {work.map((w) => (
         <li>
           <span class="main">
-            <img class="icon" src={w.logo} alt="" width="20" height="20" />
+            <Logo name={w.logo} />
             <a class="hl" href={w.href}>{w.org}</a>
             <span class="sep">~</span> {w.role}
           </span>
@@ -49,7 +50,7 @@ const allProjects = await projects();
       {allProjects.map((p) => (
         <li>
           <span class="main">
-            {p.data.icon && <img class="icon" src={p.data.icon} alt="" width="20" height="20" />}
+            {p.data.logo && <Logo name={p.data.logo} />}
             <a class="hl" href={`/projects/${p.id}`}>{p.data.title}</a>
             <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>

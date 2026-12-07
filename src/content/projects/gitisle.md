@@ -1,6 +1,6 @@
 ---
 tagline: Your pull requests and agent usage, live in the notch
-icon: /logos/gitisle.png
+logo: gitisle
 title: GitIsle
 created: 2026-10-11
 modified: 2026-11-07

@@ -13,9 +13,9 @@ const schema = z
     banner: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // projects only: one-liner for the home list and its icon
+    // projects only: one-liner for the home list and its mark (see components/Logo.astro)
     tagline: z.string().optional(),
-    icon: z.string().optional(),
+    logo: z.enum(['gitisle', 'agrex']).optional(),
   })
   .transform(({ date, published, created, ...rest }) => ({
     ...rest,

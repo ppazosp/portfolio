@@ -1,6 +1,6 @@
 ---
 tagline: A live graph of what your AI agents are doing
-icon: /logos/agrex.png
+logo: agrex
 title: Agrex
 created: 2026-04-07
 modified: 2026-07-12
