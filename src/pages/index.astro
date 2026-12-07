@@ -27,67 +27,11 @@ const allProjects = await projects();
 
   <div class="intro">
     <p>
-      {Array.from({ length: 45 }, () => <><span class="w">ship</span>{' '}</>)}
+      {Array(45).fill('ship').join(' ')}
       <svg class="boat" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 12h20l-3.5 4.5h-13z" /><path d="M12 1.5V12" /><path d="M12 2.5 19 10h-7z" /><path d="M11 4.5 6 10h5z" />
       </svg>
     </p>
-    <script is:inline>
-      // On load the boat sails from the start of the text to its resting place
-      // at the end, and the words appear in its wake. Inline so the words are
-      // hidden before the first paint.
-      (() => {
-        const intro = document.currentScript.parentElement;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        intro.classList.add('sailing');
-        document.fonts.ready.then(() => {
-          const words = [...intro.querySelectorAll('.w')];
-          const rest = intro.querySelector('.boat');
-          const box = intro.getBoundingClientRect();
-          const rel = (el) => {
-            const r = el.getBoundingClientRect();
-            return { x: r.left - box.left, y: r.top - box.top, w: r.width };
-          };
-          const end = rel(rest);
-
-          // the boat makes one trip along the last line; every line fills in
-          // left to right in step with it, so it never has to turn back
-          const lines = [];
-          for (const el of words) {
-            const r = rel(el), line = lines.at(-1);
-            if (line && Math.abs(line.y - r.y) < 2) line.words.push([el, r.x + r.w]);
-            else lines.push({ y: r.y, words: [[el, r.x + r.w]] });
-          }
-          const from = -end.w - 6;
-          const duration = 7000;
-
-          const boat = rest.cloneNode(true);
-          boat.classList.add('sailer');
-          intro.append(boat);
-          rest.style.visibility = 'hidden';
-
-          const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
-          const start = performance.now();
-          const frame = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const p = ease(t), x = from + p * (end.x - from);
-            // ride the swell: rise and fall, pitching bow up on the way up
-            const w = ((now - start) / 1600) * 2 * Math.PI, fade = Math.min(1, (1 - t) * 6);
-            const bob = Math.sin(w) * 3 * fade, pitch = Math.cos(w) * 7 * fade;
-            boat.style.transform = `translate(${x}px, ${end.y + bob}px) rotate(${pitch}deg)`;
-            for (const l of lines) {
-              const reach = from + p * (l.words.at(-1)[1] + end.w * 0.7 - from);
-              for (const [el, right] of l.words) if (right <= reach) el.classList.add('on');
-            }
-            if (t < 1) return requestAnimationFrame(frame);
-            words.forEach((el) => el.classList.add('on'));
-            rest.style.visibility = '';
-            boat.remove();
-          };
-          requestAnimationFrame(frame);
-        });
-      })();
-    </script>
   </div>
 
   <section>
