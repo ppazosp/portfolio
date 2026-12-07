@@ -13,7 +13,7 @@ const schema = z
     banner: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // projects only: one-liner for the home list and its mark (see components/Logo.astro)
+    // projects only: one-liner for the home list and its logo (public/logos/<name>.png)
     tagline: z.string().optional(),
     logo: z.enum(['gitisle', 'agrex']).optional(),
   })
