@@ -90,6 +90,8 @@ header.site .mark svg { display: block; width: auto; height: 56px; }
 h1 { font-family: var(--serif); color: var(--fg); font-size: 2.25rem; font-weight: 400; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 1.5rem; }
 .name { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .name h1 { margin: 0; }
+.who { display: flex; align-items: center; gap: 0.9rem; }
+.avatar { display: block; width: 44px; height: 44px; border-radius: 50%; }
 .name + .tagline { margin-top: -1rem; }
 .tagline { font-size: 0.95rem; margin: -1rem 0 1.5rem; }
 
@@ -109,11 +111,10 @@ section > h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 0
 .work > li { display: block; padding: 0.45rem 0 0.6rem; }
 .work .org { display: flex; align-items: center; gap: 1.5rem; }
 .roles { list-style: none; margin: 0.25rem 0 0; padding: 0; }
-.roles li { position: relative; display: flex; align-items: baseline; gap: 1.5rem; padding: 0.2rem 0 0.2rem 1.9rem; font-size: 0.9375rem; }
-.roles .main { color: var(--fg); }
-/* a dot per role, joined by a line when there are several */
-.roles li::before { content: ''; position: absolute; left: 7px; top: 0.8em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
-.roles li + li::after { content: ''; position: absolute; left: 9.5px; top: calc(-0.8em + 9px); height: calc(1.6em - 12px); width: 1px; background: var(--rule); }
+.roles li { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0 0.2rem 0.15rem; font-size: 0.9375rem; }
+.roles .enter { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.roles .main { flex: 1; min-width: 0; color: var(--fg); }
+.roles .meta { margin-left: 0.9rem; }
 .rows .meta { flex: none; font-variant-numeric: tabular-nums; }
 
 /* article */
