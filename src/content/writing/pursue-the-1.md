@@ -15,9 +15,6 @@ A few weeks ago, two friends who run their own companies recommended Peter Thiel
 
 But one idea stayed with me longer than the rest, not because it taught me something new about startups, but because it gave me words for a mindset I already had and couldn't articulate. The core distinction of the book is between 0→1 (making something new) and 1→n (copying what works). Thiel uses it as a framework for building companies. I've been treating it as a framework for building a life.
 
-![0 to 1 vs 1 to n diagram](/images/0to1.png)
-*From Zero to One, by Peter Thiel.*
-
 ## 0 to 1 is a moral claim
 
 The most meaningful thing a human being can do, I think, is push the species forward in some way. Not just survive, not just thrive personally, but leave the world with something it didn't have before. Most of what we do in a lifetime is maintenance: working, earning, raising families, resting. That kind of effort keeps the engine of society running, and none of it is worthless, but none of it actually moves us anywhere new. What moves us is 0→1: someone creating a thing that didn't exist, finding a truth nobody had seen, or solving a problem everyone had quietly decided was unsolvable. The people we still remember decades and centuries later tend to have one thing in common, which is that they took humanity somewhere it couldn't have gotten to on its own.

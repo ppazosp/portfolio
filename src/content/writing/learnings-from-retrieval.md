@@ -39,8 +39,6 @@ Chunk into 500-token pieces and you get four sharper embeddings, each preserving
 
 To an embedding model, the difference between "Article 11" and "Article 12" is tiny compared to the semantic weight of everything around them. In a 200-token chunk full of legal context, the number itself barely shifts the embedding. There's no chunk size that fixes that.
 
-![Embedding space showing dog and cat clustering, computer far away, and Article 11 / Article 12 overlapping](/images/embedding-space.svg)
-
 ## Textual search has the opposite problem
 
 So what do we do? If we're searching for "11", why bother with semantic significance? Why not just look for literal matches to "11"? Nice intuition. I tried it.
@@ -56,8 +54,6 @@ What we needed was a way to find chunks where "11" actually appears AND the surr
 Hybrid search means running semantic and textual side by side and merging the rankings. The merge is where it gets ugly. I started by assigning weights to each and tuning them, but my eval was too noisy to tell if the weights were doing anything. So after a little research, I landed on Reciprocal Rank Fusion (RRF).
 
 RRF scores each chunk by combining its rank from both rankings (the formula sums 1/(k+rank), with k usually 60, which flattens differences between top ranks). If chunk X is rank 2 in both semantic and textual, and chunk Y is rank 1 in textual but rank 8 in semantic, X wins. Y had the higher peak, but X was consistently good in both. Consistency beats occasional brilliance.
-
-![RRF combining semantic and textual rankings; chunk X wins over chunk Y because consistency beats peak](/images/rrf-fusion.svg)
 
 This heavily improved retrieval for both worlds. I could finally ask him about article 14 or 15, trusting he'd find it.
 
