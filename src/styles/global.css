@@ -122,7 +122,16 @@ h1 { font-family: var(--serif); color: var(--fg); font-size: 2.25rem; font-weigh
 
 /* intro */
 .intro p { margin: 0 0 1.1rem; }
-.intro .take { color: var(--fg); }
+/* ship ship ship, with a boat sailing round it (index.astro) */
+.ship { position: relative; }
+.ship p { word-spacing: 0.15em; }
+.boat {
+  position: absolute; left: 0; top: 0; width: 22px; height: 17px; color: var(--fg); pointer-events: none;
+  offset-anchor: 50% 100%; offset-rotate: 0deg;
+}
+.boat svg { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; animation: bob 1.8s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-1.5px) rotate(4deg); } }
+@supports not (offset-path: path('M0 0')) { .boat { display: none; } }
 .intro p:last-child { margin-bottom: 0; }
 
 /* sections */
@@ -262,6 +271,7 @@ header.site { view-transition-name: site-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .boat { display: none; }
   a, a.hl::after, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back::before { transition: none !important; }
   .theme .moon, .socials svg { animation: none !important; }
   .reading, .reading * { transition: none !important; animation: none !important; }
