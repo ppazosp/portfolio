@@ -71,7 +71,10 @@ const allProjects = await projects();
           const frame = (now) => {
             const t = Math.min(1, (now - start) / duration);
             const p = ease(t), x = from + p * (end.x - from);
-            boat.style.transform = `translate(${x}px, ${end.y}px)`;
+            // ride the swell: rise and fall, pitching bow up on the way up
+            const w = ((now - start) / 1600) * 2 * Math.PI, fade = Math.min(1, (1 - t) * 6);
+            const bob = Math.sin(w) * 3 * fade, pitch = Math.cos(w) * 7 * fade;
+            boat.style.transform = `translate(${x}px, ${end.y + bob}px) rotate(${pitch}deg)`;
             for (const l of lines) {
               const reach = from + p * (l.words.at(-1)[1] + end.w * 0.7 - from);
               for (const [el, right] of l.words) if (right <= reach) el.classList.add('on');
