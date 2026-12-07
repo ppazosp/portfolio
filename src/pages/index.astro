@@ -1,14 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
-import { work, duration, writing, projects, formatDate } from '../lib/site';
+import Icon from '../components/Icon.astro';
+import { site, work, duration, month, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
 const allProjects = await projects();
 ---
 
 <Base>
-  <h1>I'm Pablo Pazos</h1>
+  <div class="name">
+    <h1>I'm Pablo Pazos</h1>
+    <ul class="socials">
+      {site.socials.map((s) => (
+        <li><a href={s.href} aria-label={s.label} title={s.label} rel="me"><Icon name={s.icon} /></a></li>
+      ))}
+    </ul>
+  </div>
   <p class="tagline">22 · engineer</p>
 
   <div class="intro">
@@ -21,17 +29,29 @@ const allProjects = await projects();
 
   <section>
     <h2>Work</h2>
-    <ul class="rows">
-      {work.map((w) => (
-        <li>
-          <span class="main">
-            <Logo name={w.logo} />
-            <a class="hl" href={w.href}>{w.org}</a>
-            <span class="sep">~</span> {w.role}
-          </span>
-          <span class="meta">{w.kind} · {duration(w.from, w.to)}</span>
-        </li>
-      ))}
+    <ul class="rows work">
+      {work.map((w) => {
+        const start = w.roles.at(-1)!.from, end = w.roles[0].to;
+        return (
+          <li>
+            <div class="org">
+              <span class="main">
+                <Logo name={w.logo} />
+                <a class="hl" href={w.href}>{w.org}</a>
+              </span>
+              <span class="meta">{duration(start, end)}</span>
+            </div>
+            <ul class="roles">
+              {w.roles.map((r) => (
+                <li>
+                  <span class="main">{r.title}</span>
+                  <span class="meta">{month(r.from)} – {r.to ? month(r.to) : 'now'}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        );
+      })}
     </ul>
   </section>
 

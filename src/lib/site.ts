@@ -11,20 +11,36 @@ export const site = {
   ] as const,
 };
 
-// Start dates inferred from git history; TODO(pablo): confirm.
+// Each role runs from its first month to its last, both counted (as LinkedIn
+// does). OSIX dates inferred from git history; TODO(pablo): confirm.
 export const work = [
-  { org: 'Omnia', logo: 'omnia' as const, href: 'https://useomnia.com', role: 'Engineer', kind: 'full time', from: '2026-06' },
-  { org: 'OSIX Tech', logo: 'osix' as const, href: 'https://osix.tech', role: 'CTO & co-founder', kind: 'co-founder', from: '2025-06', to: '2026-06' },
+  {
+    org: 'Omnia', logo: 'omnia' as const, href: 'https://useomnia.com',
+    roles: [
+      { title: 'Engineer, OCTO', from: '2026-09' },
+      { title: 'Associate Engineer, OCTO', from: '2026-05', to: '2026-08' },
+    ],
+  },
+  {
+    org: 'OSIX Tech', logo: 'osix' as const, href: 'https://osix.tech',
+    roles: [{ title: 'CTO & co-founder', from: '2025-06', to: '2026-05' }],
+  },
 ];
 
-/** "7 mo", "1 yr", "1 yr 3 mo" between two YYYY-MM months (to defaults to now). */
-export function duration(from: string, to?: string) {
+const nowMonth = () => `${new Date().getUTCFullYear()}-${String(new Date().getUTCMonth() + 1).padStart(2, '0')}`;
+
+/** "4 mo", "1 yr", "1 yr 3 mo" from one YYYY-MM month to another, both included (to defaults to now). */
+export function duration(from: string, to = nowMonth()) {
   const [fy, fm] = from.split('-').map(Number);
-  const end = to ? to.split('-').map(Number) : [new Date().getUTCFullYear(), new Date().getUTCMonth() + 1];
-  const months = Math.max(1, (end[0] - fy) * 12 + (end[1] - fm));
+  const [ty, tm] = to.split('-').map(Number);
+  const months = Math.max(1, (ty - fy) * 12 + (tm - fm) + 1);
   const y = Math.floor(months / 12), m = months % 12;
   return [y && `${y} yr`, m && `${m} mo`].filter(Boolean).join(' ');
 }
+
+/** "Sep 2026" from YYYY-MM. */
+export const month = (ym: string) =>
+  new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export async function writing() {
   return (await getCollection('writing', (e) => !e.data.draft)).sort(
