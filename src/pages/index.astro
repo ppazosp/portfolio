@@ -53,6 +53,7 @@ const allProjects = await projects();
             <a class="hl" href={`/projects/${p.id}`}>{p.data.title}</a>
             <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>
+          <span class="meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}</span>
         </li>
       ))}
     </ul>
