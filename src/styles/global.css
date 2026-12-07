@@ -1,5 +1,3 @@
-@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Geist'; src: url('/fonts/geist-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
@@ -11,7 +9,6 @@
   --accent: #d9480f;
   --code-bg: #f3f3f1;
   --measure: 38rem;
-  --sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --serif: 'Geist Serif', Georgia, serif;
   --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   color-scheme: light dark;
@@ -37,7 +34,7 @@
 html {
   background: var(--bg);
   color: var(--fg);
-  font: 17px/1.65 var(--sans);
+  font: 18px/1.6 var(--serif);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -80,6 +77,8 @@ section > h2 {
 .list .main a { text-decoration: none; }
 .list .main a:hover { text-decoration: underline; }
 .list .meta { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list li.work { align-items: center; gap: 0.875rem; }
+.list .logo { width: 36px; height: 36px; border-radius: 9px; flex: none; display: block; }
 .list .sub { display: block; color: var(--muted); font-size: 0.9rem; }
 
 /* article */

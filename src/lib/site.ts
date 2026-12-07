@@ -12,9 +12,9 @@ export const site = {
 };
 
 // TODO(pablo): confirm Omnia role + start year and the OSIX end year.
-export const experience = [
-  { org: 'Omnia', href: 'https://useomnia.com', role: 'Engineer', years: '2026 – now' },
-  { org: 'OSIX Tech', href: 'https://osix.tech', role: 'CTO & co-founder', years: '2025 – 2026' },
+export const work = [
+  { org: 'Omnia', logo: '/logos/omnia.png', href: 'https://useomnia.com', role: 'Engineer', years: '2026 – now' },
+  { org: 'OSIX Tech', logo: '/logos/osix.png', href: 'https://osix.tech', role: 'CTO & co-founder', years: '2025 – 2026' },
 ];
 
 export async function writing() {

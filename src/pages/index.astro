@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { experience, writing, projects, formatDate } from '../lib/site';
+import { work, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
 const allProjects = await projects();
@@ -17,10 +17,11 @@ const allProjects = await projects();
   </p>
 
   <section>
-    <h2>Experience</h2>
+    <h2>Work</h2>
     <ul class="list">
-      {experience.map((e) => (
-        <li>
+      {work.map((e) => (
+        <li class="work">
+          <img class="logo" src={e.logo} alt="" width="36" height="36" />
           <span class="main">
             <a href={e.href}>{e.org}</a>
             <span class="sub">{e.role}</span>
