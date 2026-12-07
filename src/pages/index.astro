@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
+import { age } from '../lib/age';
 import { site, work, duration, month, writing, projects, formatDate } from '../lib/site';
 
 const allWriting = await writing();
@@ -14,7 +15,7 @@ const allProjects = await projects();
       <img class="avatar" src="/avatar.png" alt="" width="52" height="52" />
       <div>
         <h1>Pablo Pazos</h1>
-        <p class="alias">@ppazosp · 22 · engineer</p>
+        <p class="alias">@ppazosp · <span class="age">{age()}</span> · engineer</p>
       </div>
     </div>
     <ul class="socials">
@@ -95,3 +96,10 @@ const allProjects = await projects();
     </ul>
   </section>
 </Base>
+
+<script>
+  // the page is built ahead of time, so bring the age up to date in the browser
+  import { age } from '../lib/age';
+  const el = document.querySelector<HTMLElement>('.age');
+  if (el) el.textContent = String(age());
+</script>
