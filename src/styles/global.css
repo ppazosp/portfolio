@@ -75,7 +75,10 @@ a.hl::after {
   transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), margin-left 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease, transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 a.hl[href^="http"]::after { content: '↗'; content: '↗' / ''; }
-a.hl:hover::after, a.hl:focus-visible::after { width: 1em; margin-left: 0.35em; opacity: 1; transform: none; }
+/* hover effects only on devices that really hover; on phones a tap would leave them stuck on */
+html { -webkit-tap-highlight-color: transparent; }
+a.hl:focus-visible::after { width: 1em; margin-left: 0.35em; opacity: 1; transform: none; }
+@media (hover: hover) { a.hl:hover::after { width: 1em; margin-left: 0.35em; opacity: 1; transform: none; } }
 .hl { color: var(--fg); }
 
 /* header */
@@ -84,27 +87,27 @@ header.site .mark { display: block; }
 header.site .mark svg { display: block; width: auto; height: 56px; }
 .socials { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; }
 .socials a { color: var(--muted); display: block; padding: 0.25rem; margin: -0.25rem; }
-.socials a:hover { color: var(--fg); }
+@media (hover: hover) { .socials a:hover { color: var(--fg); } }
 /* social logos in their brand colours; GitHub and X are black or white with the theme */
 .socials a[data-brand] { color: var(--fg); }
 .socials a[data-brand="linkedin"] { color: #0a66c2; }
 .socials svg { display: block; width: 20px; height: 20px; }
 .nowrap { white-space: nowrap; }
 .share { all: unset; cursor: pointer; display: inline-flex; vertical-align: -0.2em; color: var(--muted); padding: 0.2rem; margin: -0.2rem 0 -0.2rem -0.05rem; border-radius: 4px; transition: color 160ms ease; }
-.share:hover { color: var(--fg); }
+@media (hover: hover) { .share:hover { color: var(--fg); } }
 .share:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
 .share svg { display: block; width: 15px; height: 15px; overflow: visible; }
 /* hover: the two links of the chain pull apart and snap back */
 .share .a, .share .b, .share .link { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms ease; }
-.share:hover .a { transform: translate(1.2px, -1.2px); }
-.share:hover .b { transform: translate(-1.2px, 1.2px); }
+@media (hover: hover) { .share:hover .a { transform: translate(1.2px, -1.2px); } }
+@media (hover: hover) { .share:hover .b { transform: translate(-1.2px, 1.2px); } }
 /* copied: the chain fades and a tick draws itself */
 .share .tick { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 320ms cubic-bezier(0.4, 0, 0.2, 1) 80ms, opacity 0ms 400ms; }
 .share.copied { color: var(--fg); }
 .share.copied .link { opacity: 0; }
 .share.copied .tick { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 320ms cubic-bezier(0.4, 0, 0.2, 1) 80ms, opacity 0ms; }
 .theme { all: unset; cursor: pointer; color: var(--muted); display: block; padding: 0.25rem; margin: -0.25rem; }
-.theme:hover { color: var(--fg); }
+@media (hover: hover) { .theme:hover { color: var(--fg); } }
 .theme:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; border-radius: 4px; }
 .theme svg { display: block; width: 20px; height: 20px; }
 /* show the icon of the theme you would switch to */
@@ -163,7 +166,7 @@ article header p { color: var(--muted); }
 .prose ul, .prose ol { padding-left: 1.25rem; }
 .prose li { margin: 0.25rem 0; }
 .prose a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
-.prose a:hover { text-decoration-color: currentColor; }
+@media (hover: hover) { .prose a:hover { text-decoration-color: currentColor; } }
 .prose a.ext .favicon { display: inline-block; width: 14px; height: 14px; margin: 0 0.3em 0 0.05em; vertical-align: -0.12em; border-radius: 3px; }
 .prose .related { margin-top: 2.5rem; }
 .prose .related .label { margin: 0 0 0.35rem; font-size: 0.875rem; color: var(--muted); }
@@ -216,22 +219,22 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 .theme svg, .socials svg, .related .head { transform-box: fill-box; transform-origin: center; }
 /* sun: the rays turn and the core swells; moon: it rocks */
 .theme .rays, .theme .core { transform-box: fill-box; transform-origin: center; transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1); }
-.theme:hover .rays { transform: rotate(90deg); }
-.theme:hover .core { transform: scale(1.12); }
-.theme:hover .moon { animation: rock 600ms ease-in-out; }
+@media (hover: hover) { .theme:hover .rays { transform: rotate(90deg); } }
+@media (hover: hover) { .theme:hover .core { transform: scale(1.12); } }
+@media (hover: hover) { .theme:hover .moon { animation: rock 600ms ease-in-out; } }
 @keyframes rock { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 60% { transform: rotate(8deg); } }
 /* brand marks: a small hop with a tilt */
-.socials a:hover svg { animation: hop 450ms cubic-bezier(0.4, 0, 0.2, 1); }
+@media (hover: hover) { .socials a:hover svg { animation: hop 450ms cubic-bezier(0.4, 0, 0.2, 1); } }
 @keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-2px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
 /* ship: it rocks on the swell while the wave rolls under it */
 .intro .boat { overflow: visible; }
 .intro .boat .hull { transform-box: fill-box; transform-origin: 50% 100%; }
-.intro .boat:hover .hull { animation: rock 700ms ease-in-out; }
-.intro .boat:hover .wave { animation: swell 700ms ease-in-out; }
+@media (hover: hover) { .intro .boat:hover .hull { animation: rock 700ms ease-in-out; } }
+@media (hover: hover) { .intro .boat:hover .wave { animation: swell 700ms ease-in-out; } }
 @keyframes swell { 0%, 100% { transform: none; } 50% { transform: translateX(-1.5px); } }
 /* arrows lean the way they point */
 .related .head { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
-.related li:hover .head { transform: translateX(2px); }
+@media (hover: hover) { .related li:hover .head { transform: translateX(2px); } }
 /* back home: the same arrow, sliding in from the left */
 .back { display: inline-flex; align-items: baseline; }
 .back::before {
@@ -240,7 +243,8 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
   color: var(--muted); opacity: 0; transform: translateX(4px);
   transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), margin-right 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease, transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.back:hover::before, .back:focus-visible::before { width: 1em; margin-right: 0.35em; opacity: 1; transform: none; }
+.back:focus-visible::before { width: 1em; margin-right: 0.35em; opacity: 1; transform: none; }
+@media (hover: hover) { .back:hover::before { width: 1em; margin-right: 0.35em; opacity: 1; transform: none; } }
 
 /* hovers ease instead of snapping */
 button, .socials a, .theme, .prose a {
