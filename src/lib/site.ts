@@ -17,13 +17,13 @@ export const work = [
   {
     org: 'Omnia', logo: 'omnia' as const, href: 'https://useomnia.com',
     roles: [
-      { title: 'Engineer, OCTO', emoji: '🛠️', from: '2026-09' },
-      { title: 'Associate Engineer, OCTO', emoji: '🌱', from: '2026-05', to: '2026-08' },
+      { title: 'Engineer, OCTO', from: '2026-09' },
+      { title: 'Associate Engineer, OCTO', from: '2026-05', to: '2026-08' },
     ],
   },
   {
     org: 'OSIX Tech', logo: 'osix' as const, href: 'https://osix.tech',
-    roles: [{ title: 'CTO & co-founder', emoji: '🚀', from: '2025-06', to: '2026-05' }],
+    roles: [{ title: 'CTO & co-founder', from: '2025-06', to: '2026-05' }],
   },
 ];
 
