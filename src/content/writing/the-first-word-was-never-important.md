@@ -57,4 +57,4 @@ You have a workforce now that can build almost anything you point it at. That do
 
 You're not a worse coder than the agent. You're just less of a coder now and more of an engineer. The valuable half of the title is the whole job now. Take it, or get managed by someone who already did.
 
-Related: [[anatomy-of-a-self-improving-agent]] [[pursue-the-1]]
+Related: [[anatomy-of-a-self-improving-agent]], [[pursue-the-1]]
