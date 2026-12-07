@@ -69,46 +69,79 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
     } catch {}
   });
 
-  // Section ruler: a column of ticks beside the essay. Ticks fill in as you
-  // read; longer ticks mark where each section starts, show its title on
-  // hover and jump to it on click. The links are rebuilt from the plain
-  // list, which stays hidden; on narrow screens the ruler is not shown.
+  // Section ruler: a column of ticks beside the essay.
+  //  - ticks fill in as you read; longer ticks mark where sections start
+  //  - hovering the column swells the ticks near the cursor and opens a list
+  //    of every section, with the one you are reading marked and the one
+  //    under the cursor lit; the bottom line says how far you are
+  //  - clicking a tick or a list item jumps there
+  // On narrow screens the ruler is hidden.
   const ruler = document.querySelector<HTMLElement>('.ruler');
   const prose = document.querySelector<HTMLElement>('.prose');
   if (ruler && prose) {
     const N = 40;
-    const links = [...ruler.querySelectorAll<HTMLAnchorElement>('a')];
-    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const list = ruler.querySelector('ol')!;
+    const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+    const targets = items.map((li) => document.getElementById(decodeURIComponent(li.querySelector('a')!.hash.slice(1))));
     const track = document.createElement('div');
     track.className = 'track';
     const ticks = Array.from({ length: N }, () => track.appendChild(document.createElement('span')));
-    ruler.append(track);
+    const status = document.createElement('p');
+    status.className = 'status';
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.append(list, status);
+    ruler.append(track, panel);
 
-    const span = () => {
+    let at: number[] = [];   // tick index of each section
+    const bounds = () => {
       const top = prose.getBoundingClientRect().top + scrollY;
       return { top, height: Math.max(1, prose.offsetHeight - innerHeight * 0.5) };
     };
     const place = () => {
-      const { top, height } = span();
-      ticks.forEach((t) => { t.className = ''; t.replaceChildren(); t.onclick = null; });
-      targets.forEach((el, i) => {
-        if (!el) return;
-        const f = Math.min(1, Math.max(0, (el.getBoundingClientRect().top + scrollY - top) / height));
-        const t = ticks[Math.round(f * (N - 1))];
-        t.className = 'section';
-        const label = document.createElement('a');
-        label.href = links[i].hash;
-        label.textContent = links[i].textContent;
-        t.append(label);
-        t.onclick = (e) => { if (e.target === t) label.click(); };
+      const { top, height } = bounds();
+      at = targets.map((el) => {
+        const f = el ? (el.getBoundingClientRect().top + scrollY - top) / height : 0;
+        return Math.round(Math.min(1, Math.max(0, f)) * (N - 1));
       });
+      ticks.forEach((t, i) => t.classList.toggle('section', at.includes(i)));
       update();
     };
+    // the section that contains tick i
+    const sectionAt = (i: number) => at.reduce((cur, ti, k) => (ti <= i ? k : cur), -1);
     const update = () => {
-      const { top, height } = span();
-      const f = (scrollY + innerHeight * 0.3 - top) / height;
-      ticks.forEach((t, i) => t.classList.toggle('read', i / (N - 1) <= f));
+      const { top, height } = bounds();
+      const f = Math.min(1, Math.max(0, (scrollY + innerHeight * 0.3 - top) / height));
+      const here = Math.round(f * (N - 1));
+      ticks.forEach((t, i) => t.classList.toggle('read', i <= here));
+      const cur = sectionAt(here);
+      items.forEach((li, k) => li.classList.toggle('current', k === cur));
+      status.textContent = `${Math.round(f * 100)}% read` + (cur >= 0 ? ` · ${cur + 1} of ${items.length}` : '');
     };
+
+    // swell the ticks near the cursor, like a dock
+    const swell = (y: number | null) => {
+      let near = -1, best = Infinity;
+      ticks.forEach((t, i) => {
+        const r = t.getBoundingClientRect();
+        const d = y === null ? Infinity : Math.abs(r.top + r.height / 2 - y);
+        if (d < best) { best = d; near = i; }
+        t.style.setProperty('--s', String(y === null ? 0 : Math.max(0, 1 - d / 46)));
+      });
+      const k = y === null ? -1 : sectionAt(near);
+      items.forEach((li, j) => li.classList.toggle('hover', j === k));
+      return near;
+    };
+    track.addEventListener('pointermove', (e) => swell(e.clientY));
+    ruler.addEventListener('pointerleave', () => swell(null));
+    track.addEventListener('click', (e) => {
+      const i = swell(e.clientY);
+      const { top, height } = bounds();
+      const k = at.indexOf(i);
+      const y = k >= 0 && targets[k] ? targets[k]!.getBoundingClientRect().top + scrollY - 24 : top + (i / (N - 1)) * height - innerHeight * 0.3;
+      scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
     ruler.classList.add('ready');
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', place);
