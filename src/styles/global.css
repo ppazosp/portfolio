@@ -187,7 +187,7 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 /* Motion ------------------------------------------------------------------ */
 
 /* icons move on hover, in the spirit of Lucide's animated set */
-.theme svg, .socials svg, .related .head, .back .arrow { transform-box: fill-box; transform-origin: center; }
+.theme svg, .socials svg, .related .head { transform-box: fill-box; transform-origin: center; }
 /* sun: the rays turn and the core swells; moon: it rocks */
 .theme .rays, .theme .core { transform-box: fill-box; transform-origin: center; transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1); }
 .theme:hover .rays { transform: rotate(90deg); }
@@ -200,8 +200,15 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 /* arrows lean the way they point */
 .related .head { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
 .related li:hover .head { transform: translateX(2px); }
-.back .arrow { display: inline-block; transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
-.back:hover .arrow { transform: translateX(-3px); }
+/* back home: the same arrow, sliding in from the left */
+.back { display: inline-flex; align-items: baseline; }
+.back::before {
+  content: '←'; content: '←' / '';
+  display: inline-block; overflow: hidden; width: 0; margin-right: 0;
+  color: var(--muted); opacity: 0; transform: translateX(4px);
+  transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1), margin-right 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease, transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.back:hover::before, .back:focus-visible::before { width: 1em; margin-right: 0.35em; opacity: 1; transform: none; }
 
 /* hovers ease instead of snapping */
 button, .socials a, .theme, .prose a {
@@ -236,7 +243,7 @@ header.site { view-transition-name: site-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  a, a.hl::after, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back .arrow { transition: none !important; }
+  a, a.hl::after, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back::before { transition: none !important; }
   .theme .moon, .socials svg { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
