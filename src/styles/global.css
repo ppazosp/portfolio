@@ -221,6 +221,12 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 /* brand marks: a small hop with a tilt */
 .socials a:hover svg { animation: hop 450ms cubic-bezier(0.4, 0, 0.2, 1); }
 @keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-2px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+/* ship: it rocks on the swell while the wave rolls under it */
+.intro .boat { overflow: visible; }
+.intro .boat .hull { transform-box: fill-box; transform-origin: 50% 100%; }
+.intro .boat:hover .hull { animation: rock 700ms ease-in-out; }
+.intro .boat:hover .wave { animation: swell 700ms ease-in-out; }
+@keyframes swell { 0%, 100% { transform: none; } 50% { transform: translateX(-1.5px); } }
 /* arrows lean the way they point */
 .related .head { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1); }
 .related li:hover .head { transform: translateX(2px); }
@@ -268,7 +274,7 @@ header.site { view-transition-name: site-header; }
 
 @media (prefers-reduced-motion: reduce) {
   a, a.hl::after, button, .socials a, .theme, .theme *, .share, .share *, .related .head, .back::before { transition: none !important; }
-  .theme .moon, .socials svg { animation: none !important; }
+  .theme .moon, .socials svg, .intro .boat * { animation: none !important; }
   .reading, .reading * { transition: none !important; animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
