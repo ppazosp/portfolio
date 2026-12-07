@@ -49,7 +49,7 @@ const allProjects = await projects();
               {w.roles.map((r) => (
                 <li>
                   <svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v7a4 4 0 0 0 4 4h11" /><path d="m15 10 5 5-5 5" /></svg>
-                  <span class="main">{r.title}</span>
+                  <span class="main">{r.title} <span aria-hidden="true">{r.emoji}</span></span>
                   <span class="meta">{month(r.from)} – {r.to ? month(r.to) : 'now'}</span>
                 </li>
               ))}
