@@ -98,64 +98,53 @@ const allProjects = await projects();
   const el = document.querySelector<HTMLElement>('.age');
   if (el) el.textContent = String(age());
 
-  // The boat sails through the words line by line, there and back, and every
-  // word it crosses turns into a wave for a moment: its wake.
+  // The boat drifts across the words like the old DVD logo: a straight line
+  // until it hits an edge, then off again at a slightly random angle. Words
+  // it sails over turn into waves and come back once it has passed.
   const ship = document.querySelector<HTMLElement>('.ship');
   const boat = ship?.querySelector<HTMLElement>('.boat');
   const hull = boat?.querySelector<SVGElement>('svg');
   if (ship && boat && hull && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const words = [...ship.querySelectorAll<HTMLElement>('.w')];
-    const speed = 70, wake = 2200; // px per second, ms a word stays water
+    const speed = 55, wake = 1600, bw = 22, bh = 17; // px/s, ms a word stays water, boat size
     const until = new Map<HTMLElement, number>();
-    let route: [number, number][] = [], lengths: number[] = [], total = 0;
-    let dist = 0, dir = 1, last = performance.now();
-
-    // one leg per line, alternating direction, along the bottom of the words
-    const layout = () => {
-      const lines = new Map<number, HTMLElement[]>();
-      for (const w of words) lines.set(w.offsetTop, [...(lines.get(w.offsetTop) ?? []), w]);
-      route = [];
-      [...lines.values()].forEach((line, i) => {
-        const y = line[0].offsetTop + line[0].offsetHeight;
-        const l = line[0].offsetLeft - 14, r = line.at(-1)!.offsetLeft + line.at(-1)!.offsetWidth + 14;
-        route.push(...((i % 2 ? [[r, y], [l, y]] : [[l, y], [r, y]]) as [number, number][]));
-      });
-      lengths = route.slice(1).map(([x, y], i) => Math.hypot(x - route[i][0], y - route[i][1]));
-      const old = total;
-      total = lengths.reduce((a, b) => a + b, 0);
-      dist = old ? (dist / old) * total : 0;
-    };
+    let w = ship.clientWidth, h = ship.clientHeight;
+    let x = Math.random() * (w - bw), y = Math.random() * (h - bh);
+    let angle = (Math.random() * 0.6 + 0.2) * (Math.PI / 2) + (Math.random() < 0.5 ? 0 : Math.PI);
+    let tilt = 0, last = performance.now();
+    // a nudge on every bounce, so it never settles into the same loop
+    const jitter = () => (Math.random() - 0.5) * 0.5;
 
     const frame = (now: number) => {
       const dt = Math.min(50, now - last) / 1000;
       last = now;
-      dist += dir * speed * dt;
-      if (dist >= total) { dist = total; dir = -1; }
-      if (dist <= 0) { dist = 0; dir = 1; }
+      let vx = Math.cos(angle), vy = Math.sin(angle);
+      x += vx * speed * dt;
+      y += vy * speed * dt;
+      if (x < 0 || x > w - bw) { x = Math.max(0, Math.min(w - bw, x)); vx = -vx; angle = Math.atan2(vy, vx) + jitter(); }
+      if (y < -4 || y > h - bh) { y = Math.max(-4, Math.min(h - bh, y)); vy = -vy; angle = Math.atan2(vy, vx) + jitter(); }
+      // keep it from sliding along an edge forever
+      vx = Math.cos(angle); vy = Math.sin(angle);
+      if (Math.abs(vx) < 0.25) angle = Math.atan2(vy, Math.sign(vx || 1) * 0.25);
+      if (Math.abs(vy) < 0.15) angle = Math.atan2(Math.sign(vy || 1) * 0.15, vx);
 
-      let i = 0, d = dist;
-      while (i < lengths.length - 1 && d > lengths[i]) d -= lengths[i++];
-      const [x0, y0] = route[i], [x1, y1] = route[i + 1];
-      const t = lengths[i] ? d / lengths[i] : 0;
-      const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
-      boat.style.transform = `translate(${x - 11}px, ${y - 26}px)`;
-      const dx = (x1 - x0) * dir;
-      if (Math.abs(dx) > 1) hull.style.scale = dx < 0 ? '-1 1' : '1 1';
+      // nose up or down a little with the heading, eased so turns are soft
+      const pitch = Math.max(-18, Math.min(18, (Math.atan2(vy, Math.abs(vx)) * 180) / Math.PI * 0.6));
+      tilt += ((vx < 0 ? -pitch : pitch) - tilt) * Math.min(1, dt * 4);
+      boat.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+      hull.style.scale = vx < 0 ? '-1 1' : '1 1';
 
-      for (const w of words) {
-        const onLine = Math.abs(w.offsetTop + w.offsetHeight - y) < 2;
-        if (onLine && Math.abs(w.offsetLeft + w.offsetWidth / 2 - x) < w.offsetWidth / 2 + 6) {
-          until.set(w, now + wake);
-          w.classList.add('wake');
-        } else if (w.classList.contains('wake') && now > (until.get(w) ?? 0)) {
-          w.classList.remove('wake');
-        }
+      const bx0 = x - 3, bx1 = x + bw + 3, by0 = y + 4, by1 = y + bh + 6;
+      for (const el of words) {
+        const ex0 = el.offsetLeft, ey0 = el.offsetTop;
+        const hit = ex0 < bx1 && ex0 + el.offsetWidth > bx0 && ey0 < by1 && ey0 + el.offsetHeight > by0;
+        if (hit) { until.set(el, now + wake); el.classList.add('wake'); }
+        else if (el.classList.contains('wake') && now > (until.get(el) ?? 0)) el.classList.remove('wake');
       }
       requestAnimationFrame(frame);
     };
 
-    new ResizeObserver(layout).observe(ship);
-    layout();
+    new ResizeObserver(() => { w = ship.clientWidth; h = ship.clientHeight; }).observe(ship);
     boat.classList.add('afloat');
     requestAnimationFrame(frame);
   }

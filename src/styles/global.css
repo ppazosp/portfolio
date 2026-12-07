@@ -126,19 +126,21 @@ h1 { font-family: var(--serif); color: var(--fg); font-size: 2.25rem; font-weigh
 .ship { position: relative; }
 .ship p { word-spacing: 0.15em; }
 .ship .w { position: relative; display: inline-block; }
-.ship .w > span { display: inline-block; transition: opacity 500ms ease, transform 700ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.ship .w > span { display: inline-block; transition: opacity 900ms ease, transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease; }
 .ship .w::after {
   content: ''; position: absolute; left: -2px; right: -2px; top: 42%; height: 6px; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 0 6 3T12 3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0 / 12px 6px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 0 6 3T12 3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0 / 12px 6px;
-  opacity: 0; transform: translateY(-4px) scaleY(0.3);
-  transition: opacity 450ms ease, transform 600ms ease; animation: drift 1.4s linear infinite;
+  opacity: 0; transform: scaleY(0.2); clip-path: inset(0 50%);
+  transition: opacity 900ms ease, transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), clip-path 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: drift 1.4s linear infinite;
 }
-.ship .w.wake > span { opacity: 0; transform: translateY(0.45em); transition-duration: 250ms, 300ms; }
-.ship .w.wake::after { opacity: 0.85; transform: none; transition-duration: 250ms, 350ms; }
+.ship .w.wake > span { opacity: 0; transform: translateY(0.35em) scaleY(0.5); filter: blur(2px); transition-duration: 450ms, 600ms, 450ms; }
+.ship .w.wake::after { opacity: 0.85; transform: none; clip-path: inset(0 -2px); transition-duration: 450ms, 600ms, 600ms; }
 @keyframes drift { to { -webkit-mask-position: 12px 0; mask-position: 12px 0; } }
 .boat { display: none; position: absolute; left: 0; top: 0; width: 22px; height: 17px; color: var(--fg); pointer-events: none; will-change: transform; }
 .boat.afloat { display: block; }
-.boat svg { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; transition: scale 300ms ease; animation: bob 1.8s ease-in-out infinite alternate; }
+.boat { transform-origin: 50% 80%; }
+.boat svg { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1); animation: bob 1.8s ease-in-out infinite alternate; }
 @keyframes bob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-1.5px) rotate(4deg); } }
 .intro p:last-child { margin-bottom: 0; }
 
