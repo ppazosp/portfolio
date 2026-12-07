@@ -69,7 +69,7 @@ const allProjects = await projects();
         <li>
           <span class="main">
             {p.data.logo && <Logo name={p.data.logo} />}
-            <a class="hl" href={`/projects/${p.id}`}>{p.data.title}</a>
+            <a class="hl" href={p.data.url}>{p.data.title}</a>
             <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>
           <span class="meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}</span>
