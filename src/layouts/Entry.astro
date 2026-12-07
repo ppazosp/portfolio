@@ -26,25 +26,28 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
       <h1 set:html={nowrapHyphens(title)} />
       {date && (
         <p class="muted small" style="margin:0">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
+          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read ·
+          <button class="share" type="button" data-title={title} aria-label="Copy link" title="Copy link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="link">
+                <path class="a" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+                <path class="b" d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+              </g>
+              <path class="tick" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+            </svg>
+          </button>
         </p>
       )}
     </header>
     <div class="prose"><slot /></div>
-    <footer class="end">
-      <a href="/">← Back home</a>
-      <button class="share" type="button" data-title={title}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
-        <span>Share</span>
-      </button>
-    </footer>
+    <footer class="end"><a href="/">← Back home</a></footer>
   </article>
 </Base>
 
 <script>
-  // Phones open the system share sheet; elsewhere the link is copied.
+  // Phones open the system share sheet; elsewhere the link is copied and the
+  // icon turns into a tick for a moment.
   const button = document.querySelector<HTMLButtonElement>('.share');
-  const label = button?.querySelector('span');
   button?.addEventListener('click', async () => {
     const url = location.origin + location.pathname;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -53,7 +56,9 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
     }
     try {
       await navigator.clipboard.writeText(url);
-      if (label) { label.textContent = 'Copied'; setTimeout(() => (label.textContent = 'Share'), 1600); }
+      button.classList.add('copied');
+      button.setAttribute('aria-label', 'Link copied');
+      setTimeout(() => { button.classList.remove('copied'); button.setAttribute('aria-label', 'Copy link'); }, 1600);
     } catch {}
   });
 </script>

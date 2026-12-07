@@ -65,7 +65,14 @@ body { margin: 0; }
 main { max-width: var(--measure); margin: 0 auto; padding: 3rem 1.25rem 5rem; }
 
 a { color: var(--fg); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+/* an underline that grows in from the left on hover (prose links keep a
+   static one, see .prose a) */
+a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 260ms cubic-bezier(0.4, 0, 0.2, 1), color 160ms ease;
+}
+a:hover { background-size: 100% 1px; }
+.mark, .socials a, .prose a { background: none; }
 .hl { color: var(--fg); }
 
 /* header */
@@ -77,11 +84,19 @@ header.site .mark svg { display: block; width: auto; height: 56px; }
 .socials a:hover { color: var(--fg); }
 .socials svg { display: block; width: 20px; height: 20px; }
 .nowrap { white-space: nowrap; }
-.end { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.share { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); padding: 0.25rem; margin: -0.25rem; }
+.share { all: unset; cursor: pointer; display: inline-flex; vertical-align: -0.2em; color: var(--muted); padding: 0.2rem; margin: -0.2rem 0 -0.2rem -0.05rem; border-radius: 4px; transition: color 160ms ease; }
 .share:hover { color: var(--fg); }
-.share:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; border-radius: 4px; }
-.share svg { width: 16px; height: 16px; }
+.share:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+.share svg { display: block; width: 15px; height: 15px; overflow: visible; }
+/* hover: the two links of the chain pull apart and snap back */
+.share .a, .share .b, .share .link { transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms ease; }
+.share:hover .a { transform: translate(1.2px, -1.2px); }
+.share:hover .b { transform: translate(-1.2px, 1.2px); }
+/* copied: the chain fades and a tick draws itself */
+.share .tick { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 320ms cubic-bezier(0.4, 0, 0.2, 1) 80ms, opacity 0ms 400ms; }
+.share.copied { color: var(--fg); }
+.share.copied .link { opacity: 0; }
+.share.copied .tick { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 320ms cubic-bezier(0.4, 0, 0.2, 1) 80ms, opacity 0ms; }
 .theme { all: unset; cursor: pointer; color: var(--muted); display: block; padding: 0.25rem; margin: -0.25rem; }
 .theme:hover { color: var(--fg); }
 .theme:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; border-radius: 4px; }
@@ -169,8 +184,8 @@ footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(
 /* Motion ------------------------------------------------------------------ */
 
 /* hovers ease instead of snapping */
-a, button, .socials a, .theme, .share {
-  transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease, background-color 160ms ease;
+button, .socials a, .theme, .prose a {
+  transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease;
 }
 
 /* page changes: the old page fades out quickly, the new one fades in; the
@@ -201,7 +216,7 @@ header.site { view-transition-name: site-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  a, button, .socials a, .theme, .share { transition: none; }
+  a, button, .socials a, .theme, .share, .share * { transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
