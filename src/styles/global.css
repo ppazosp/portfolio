@@ -85,6 +85,9 @@ header.site .mark svg { display: block; width: auto; height: 56px; }
 .socials { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; }
 .socials a { color: var(--muted); display: block; padding: 0.25rem; margin: -0.25rem; }
 .socials a:hover { color: var(--fg); }
+/* social logos in their brand colours; GitHub and X are black or white with the theme */
+.socials a[data-brand] { color: var(--fg); }
+.socials a[data-brand="linkedin"] { color: #0a66c2; }
 .socials svg { display: block; width: 20px; height: 20px; }
 .nowrap { white-space: nowrap; }
 .share { all: unset; cursor: pointer; display: inline-flex; vertical-align: -0.2em; color: var(--muted); padding: 0.2rem; margin: -0.2rem 0 -0.2rem -0.05rem; border-radius: 4px; transition: color 160ms ease; }
