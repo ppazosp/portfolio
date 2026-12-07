@@ -50,21 +50,16 @@ const allProjects = await projects();
           };
           const end = rel(rest);
 
-          // one leg per line, from just before its first word to just past its last
+          // the boat makes one trip along the last line; every line fills in
+          // left to right in step with it, so it never has to turn back
           const lines = [];
           for (const el of words) {
             const r = rel(el), line = lines.at(-1);
             if (line && Math.abs(line.y - r.y) < 2) line.words.push([el, r.x + r.w]);
-            else lines.push({ y: r.y, left: r.x, words: [[el, r.x + r.w]] });
+            else lines.push({ y: r.y, words: [[el, r.x + r.w]] });
           }
-          const dy = end.y - lines.at(-1).y;
-          const legs = lines.map((l, i) => ({
-            y: l.y + dy, words: l.words, from: l.left - end.w - 6,
-            to: i === lines.length - 1 ? end.x : l.words.at(-1)[1] + 6,
-          }));
-          const len = (l) => l.to - l.from;
-          const total = legs.reduce((n, l) => n + len(l), 0);
-          const duration = Math.min(3600, Math.max(1600, (total / 450) * 1000));
+          const from = -end.w - 6;
+          const duration = 7000;
 
           const boat = rest.cloneNode(true);
           boat.classList.add('sailer');
@@ -75,13 +70,12 @@ const allProjects = await projects();
           const start = performance.now();
           const frame = (now) => {
             const t = Math.min(1, (now - start) / duration);
-            let d = ease(t) * total, i = 0;
-            while (i < legs.length - 1 && d > len(legs[i])) d -= len(legs[i++]);
-            const leg = legs[i], x = leg.from + d;
-            boat.style.transform = `translate(${x}px, ${leg.y}px)`;
-            legs.forEach((l, j) => {
-              for (const [el, right] of l.words) if (j < i || (j === i && right <= x + end.w * 0.3)) el.classList.add('on');
-            });
+            const p = ease(t), x = from + p * (end.x - from);
+            boat.style.transform = `translate(${x}px, ${end.y}px)`;
+            for (const l of lines) {
+              const reach = from + p * (l.words.at(-1)[1] + end.w * 0.7 - from);
+              for (const [el, right] of l.words) if (right <= reach) el.classList.add('on');
+            }
             if (t < 1) return requestAnimationFrame(frame);
             words.forEach((el) => el.classList.add('on'));
             rest.style.visibility = '';
