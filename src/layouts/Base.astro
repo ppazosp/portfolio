@@ -34,7 +34,9 @@ const ogImage = new URL(image, Astro.site);
       // apply a saved theme before the first paint, so the page never flashes
       try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
     </script>
+    <!-- both text fonts load before the first paint, so nothing swaps in late -->
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-serif.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

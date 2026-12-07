@@ -1,7 +1,7 @@
-@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; }
 @font-face { font-family: 'Geist'; src: url('/fonts/geist-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: block; }
 
 :root {
   --bg: #ffffff;
@@ -133,15 +133,19 @@ section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rul
 section > h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 0 0 1rem; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: flex; align-items: center; gap: 1.5rem; padding: 0.45rem 0; }
-.rows .main { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows li { display: flex; align-items: baseline; gap: 1.5rem; padding: 0.45rem 0; }
+/* long titles wrap to a second line (on phones) before they get an ellipsis */
+.rows .main { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .rows .logo { width: 20px; height: 20px; border-radius: 5px; vertical-align: -0.25em; margin-right: 0.55rem; }
+/* rows with a logo hang it in the margin, so a wrapped second line lines up with the text */
+.rows .main:has(> .logo) { padding-left: calc(20px + 0.55rem); }
+.rows .main > .logo { margin-left: calc(-20px - 0.55rem); }
 .rows .sep { margin: 0 0.15rem; opacity: 0.7; }
 .work > li { display: block; padding: 0.45rem 0 0.6rem; }
-.work .org { display: flex; align-items: center; gap: 1.5rem; }
+.work .org { display: flex; align-items: baseline; gap: 1.5rem; }
 .roles { list-style: none; margin: 0.25rem 0 0; padding: 0; }
-.roles li { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0 0.2rem calc(20px + 0.55rem); font-size: 0.9375rem; }
-.roles .enter { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.roles li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.2rem 0 0.2rem calc(20px + 0.55rem); font-size: 0.9375rem; }
+.roles .enter { flex: none; width: 16px; height: 16px; color: var(--muted); align-self: flex-start; margin-top: 0.2em; }
 .roles .main { flex: 1; min-width: 0; color: var(--fg); }
 .roles .meta { margin-left: 0.9rem; }
 .rows .meta { flex: none; font-variant-numeric: tabular-nums; }
@@ -243,20 +247,9 @@ button, .socials a, .theme, .prose a {
   transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease;
 }
 
-/* page changes: the old page fades out quickly, the new one fades in; the
-   header stays put */
-@view-transition { navigation: auto; }
-header.site { view-transition-name: site-header; }
-::view-transition-old(root) { animation: 90ms ease-in both page-out; }
-::view-transition-new(root) { animation: 160ms ease-out both page-in; }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; } }
-
 /* theme switch: a circle centred on the toggle (see Header.astro) */
 [data-theme-transition]::view-transition-old(root),
 [data-theme-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-/* the header joins the circle instead of being captured on its own */
-[data-theme-transition] header.site { view-transition-name: none; }
 [data-theme-transition="to-light"]::view-transition-old(root) { z-index: 1; }
 [data-theme-transition="to-light"]::view-transition-new(root) { z-index: 2; animation: circle-grow 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 [data-theme-transition="to-dark"]::view-transition-old(root) { z-index: 2; animation: circle-shrink 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
