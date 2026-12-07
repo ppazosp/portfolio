@@ -184,6 +184,28 @@ article header p { color: var(--muted); }
 
 footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.95rem; }
 
+/* section ruler (built in Entry.astro): only where there is room beside the column */
+.ruler { display: none; }
+@media (min-width: 1100px) {
+  .ruler.ready { display: block; position: fixed; top: 50%; left: calc(50% - 300px - 88px); transform: translateY(-50%); z-index: 1; }
+  .ruler ol { display: none; }
+  .ruler .track { display: flex; flex-direction: column; gap: 9px; }
+  .ruler .track > span { position: relative; display: block; width: 10px; height: 1.5px; border-radius: 1px; background: var(--muted); opacity: 0.3; transition: opacity 200ms ease, width 260ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms ease; }
+  .ruler .track > span.read { opacity: 0.75; }
+  .ruler .track > span.section { width: 18px; opacity: 0.55; cursor: pointer; }
+  .ruler .track > span.section.read { background: var(--fg); opacity: 1; }
+  .ruler .track > span.section:hover { width: 24px; opacity: 1; background: var(--fg); }
+  /* the label sits to the right; its box is the click and hover target */
+  .ruler .track > span > a {
+    position: absolute; left: calc(100% + 10px); top: 50%; transform: translate(-4px, -50%);
+    padding: 6px 10px 6px 0; margin: -6px 0;
+    font-size: 0.8rem; line-height: 1.2; white-space: nowrap; color: var(--fg); background: var(--bg);
+    opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ruler .track > span.section::before { content: ''; position: absolute; inset: -5px -6px; }
+  .ruler .track > span.section:hover > a { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+}
+
 /* Motion ------------------------------------------------------------------ */
 
 /* icons move on hover, in the spirit of Lucide's animated set */

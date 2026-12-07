@@ -10,9 +10,11 @@ interface Props {
   /** social preview image; defaults to the banner */
   image?: string;
   body?: string;
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
-const { title, description, date, banner, image = banner, body } = Astro.props;
+const { title, description, date, banner, image = banner, body, headings = [] } = Astro.props;
+const sections = headings.filter((h) => h.depth === 2);
 
 // keep hyphenated words like "super-agent" on one line
 const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -39,6 +41,11 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
         </p>
       )}
     </header>
+    {sections.length >= 2 && (
+      <nav class="ruler" aria-label="Sections">
+        <ol>{sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
     <div class="prose"><slot /></div>
     <footer class="end"><a class="back" href="/">Back home</a></footer>
   </article>
@@ -61,4 +68,51 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
       setTimeout(() => { button.classList.remove('copied'); button.setAttribute('aria-label', 'Copy link'); }, 1600);
     } catch {}
   });
+
+  // Section ruler: a column of ticks beside the essay. Ticks fill in as you
+  // read; longer ticks mark where each section starts, show its title on
+  // hover and jump to it on click. The links are rebuilt from the plain
+  // list, which stays hidden; on narrow screens the ruler is not shown.
+  const ruler = document.querySelector<HTMLElement>('.ruler');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (ruler && prose) {
+    const N = 40;
+    const links = [...ruler.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const track = document.createElement('div');
+    track.className = 'track';
+    const ticks = Array.from({ length: N }, () => track.appendChild(document.createElement('span')));
+    ruler.append(track);
+
+    const span = () => {
+      const top = prose.getBoundingClientRect().top + scrollY;
+      return { top, height: Math.max(1, prose.offsetHeight - innerHeight * 0.5) };
+    };
+    const place = () => {
+      const { top, height } = span();
+      ticks.forEach((t) => { t.className = ''; t.replaceChildren(); t.onclick = null; });
+      targets.forEach((el, i) => {
+        if (!el) return;
+        const f = Math.min(1, Math.max(0, (el.getBoundingClientRect().top + scrollY - top) / height));
+        const t = ticks[Math.round(f * (N - 1))];
+        t.className = 'section';
+        const label = document.createElement('a');
+        label.href = links[i].hash;
+        label.textContent = links[i].textContent;
+        t.append(label);
+        t.onclick = (e) => { if (e.target === t) label.click(); };
+      });
+      update();
+    };
+    const update = () => {
+      const { top, height } = span();
+      const f = (scrollY + innerHeight * 0.3 - top) / height;
+      ticks.forEach((t, i) => t.classList.toggle('read', i / (N - 1) <= f));
+    };
+    ruler.classList.add('ready');
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    place();
+  }
 </script>
