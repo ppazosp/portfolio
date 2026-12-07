@@ -1,0 +1,7 @@
+---
+// Company and project logos, as their original colour icons.
+interface Props { name: 'omnia' | 'osix' | 'gitisle' | 'agrex'; class?: string }
+const { name, class: className = 'logo' } = Astro.props;
+---
+
+<img class={className} src={`/logos/${name}.png`} alt="" width="20" height="20" />

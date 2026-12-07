@@ -1,305 +1,46 @@
 ---
-import { getPortfolioConfig, type Locale } from '../lib/i18n';
+import Mark from './Mark.astro';
+import { site } from '../lib/site';
 
-interface Props {
-  locale: Locale;
-}
-
-const { locale } = Astro.props;
-const portfolioConfig = getPortfolioConfig(locale);
-const altHref = locale === 'en' ? '/es/' : '/';
-const altLabel = locale === 'en' ? 'ES' : 'EN';
-
-const mobileLinks = [
-  { href: locale === 'es' ? '/es/' : '/', label: 'Home', panel: 0 },
-  ...portfolioConfig.navigation.links.map((link, i) => ({ href: link.href, label: link.label, panel: i + 1 })),
-];
+// the mark slashes in on the home page only
+const home = Astro.url.pathname === '/';
 ---
 
-<!-- ═══ Desktop header (unchanged) ═══ -->
-<header class="header-nav fixed top-0 left-0 right-0 z-[90]">
-  <div class="max-w-[1400px] mx-auto px-6 md:px-12 py-5 flex items-center justify-between">
-    <a href={locale === 'es' ? '/es/' : '/'} class="text-accent z-[70]" data-panel="0" id="header-logo">
-      <svg viewBox="0 0 48 48" class="w-7 h-7 md:w-8 md:h-8">
-        <!-- P (accent) -->
-        <rect x="4" y="8" width="24" height="8" fill="currentColor"/>
-        <rect x="20" y="16" width="8" height="4" fill="currentColor"/>
-        <rect x="4" y="20" width="24" height="8" fill="currentColor"/>
-        <rect x="4" y="32" width="12" height="8" fill="currentColor"/>
-        <!-- 3 (white) -->
-        <rect x="32" y="8" width="12" height="8" fill="white"/>
-        <rect x="32" y="20" width="12" height="8" fill="white"/>
-        <rect x="20" y="32" width="24" height="8" fill="white"/>
-      </svg>
-    </a>
-
-    <nav class="hidden md:flex items-center gap-8">
-      <a href={locale === 'es' ? '/es/' : '/'} data-panel="0" class="nav-link roll-link font-mono text-xs uppercase tracking-[0.15em]">
-        <span class="roll-text">
-          <span class="roll-top text-muted">Home</span>
-          <span class="roll-bottom text-accent" aria-hidden="true">Home</span>
-        </span>
-      </a>
-      {portfolioConfig.navigation.links.map((link, i) => (
-        <a href={link.href} data-panel={i + 1} class="nav-link roll-link font-mono text-xs uppercase tracking-[0.15em]">
-          <span class="roll-text">
-            <span class="roll-top text-muted">{link.label}</span>
-            <span class="roll-bottom text-accent" aria-hidden="true">{link.label}</span>
-          </span>
-        </a>
-      ))}
-      <a href={altHref} class="ml-2 font-mono text-xs uppercase tracking-[0.15em] text-muted/50 hover:text-accent transition-colors border-l border-border pl-6">
-        {altLabel}
-      </a>
-      <button
-        id="accent-switcher"
-        class="ml-4 w-4 h-4 rounded-full bg-accent border border-foreground/10 cursor-pointer transition-transform duration-200 hover:scale-125"
-        aria-label="Change accent color"
-      ></button>
-    </nav>
-
-    <!-- ═══ Mobile controls ═══ -->
-    <div class="md:hidden flex items-center gap-4">
-      <button
-        class="accent-switcher-mobile w-4 h-4 rounded-full bg-accent border border-foreground/10 cursor-pointer"
-        aria-label="Change accent color"
-      ></button>
-      <button id="sm-toggle" class="flex flex-col gap-1.5 w-7 h-7 items-center justify-center z-[90]" aria-label="Open menu" aria-expanded="false">
-        <span class="block w-5 h-px bg-foreground transition-transform origin-center" id="bar1"></span>
-        <span class="block w-5 h-px bg-foreground transition-opacity" id="bar2"></span>
-        <span class="block w-5 h-px bg-foreground transition-transform origin-center" id="bar3"></span>
+<header class="site">
+  <a class="mark" href="/" aria-label={`${site.name}, home`}><Mark animate={home} /></a>
+  <ul class="socials">
+    <li>
+      <button class="theme" type="button" aria-label="Switch light or dark mode" title="Light or dark">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle class="core" cx="12" cy="12" r="4" /><path class="rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
       </button>
-    </div>
-  </div>
+    </li>
+  </ul>
 </header>
 
-<!-- ═══ Mobile staggered menu (fullscreen overlay) ═══ -->
-<div id="sm-overlay" class="fixed inset-0 z-[80] pointer-events-none md:hidden">
-  <!-- Pre-layers -->
-  <div id="sm-prelayer-0" class="sm-prelayer absolute inset-0" style="background: var(--color-accent);"></div>
-  <div id="sm-prelayer-1" class="sm-prelayer absolute inset-0 bg-background"></div>
-
-  <!-- Main panel -->
-  <div id="sm-panel" class="sm-panel absolute inset-0 bg-background flex flex-col overflow-y-auto">
-    <div class="flex-1 flex flex-col justify-center px-8 pt-24 pb-8">
-      <!-- Nav items -->
-      <ul class="flex flex-col gap-3 list-none m-0 p-0" id="sm-nav-list">
-        {mobileLinks.map((link, idx) => (
-          <li class="sm-item-wrap overflow-hidden leading-none">
-            <a
-              href={link.href}
-              data-panel={link.panel}
-              class="sm-item relative inline-block font-display font-extrabold uppercase leading-none tracking-[-0.02em] text-foreground no-underline transition-colors duration-150"
-              style="font-size: clamp(1.8rem, 8vw, 3rem);"
-              data-index={idx + 1}
-            >
-              <span class="sm-item-label inline-block origin-bottom-left will-change-transform">
-                {link.label}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <!-- Bottom section -->
-      <div class="mt-auto pt-10 flex items-center justify-between">
-        <a href={altHref} class="font-mono text-sm uppercase tracking-[0.15em] text-muted hover:text-accent transition-colors">
-          {altLabel}
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<style>
-  .roll-link {
-    display: inline-block;
-    overflow: hidden;
-    height: 1.4em;
-    line-height: 1.4em;
-    cursor: pointer;
-  }
-  .roll-text {
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
-  }
-  .roll-link:hover .roll-text,
-  .nav-link.active .roll-text {
-    transform: translateY(-50%);
-  }
-  .roll-top, .roll-bottom {
-    display: block;
-    height: 1.4em;
-    line-height: 1.4em;
-  }
-
-  /* Staggered menu initial states */
-  .sm-prelayer,
-  .sm-panel {
-    will-change: transform;
-  }
-
-  .sm-item {
-    --sm-num-opacity: 0;
-  }
-  .sm-item::after {
-    content: attr(data-index);
-    position: absolute;
-    top: 0.15em;
-    right: -2em;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.3em;
-    font-weight: 400;
-    color: var(--color-accent);
-    letter-spacing: 0;
-    pointer-events: none;
-    user-select: none;
-    opacity: var(--sm-num-opacity);
-  }
-  .sm-item:hover {
-    color: var(--color-accent);
-  }
-</style>
-
 <script>
-  import gsap from 'gsap';
+  // Flip between light and dark, starting from whatever is showing now, and
+  // remember the choice. Without a saved choice the page follows the system.
+  // Where the browser supports view transitions, the new theme is revealed as
+  // a circle: growing out of the button into light, shrinking into it for dark.
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('.theme');
 
-  // ── Accent color switcher ──
-  const accents = ['#FF4D00', '#BF00FF', '#39FF14', '#0040FF', '#FF003C', '#00FFB3'];
-  const stored = localStorage.getItem('accent-color');
-  if (stored && accents.includes(stored)) {
-    document.documentElement.style.setProperty('--color-accent', stored);
-  }
+  button?.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
 
-  function cycleAccent() {
-    const current = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim();
-    const idx = accents.findIndex(c => c.toLowerCase() === current.toLowerCase());
-    const next = accents[(idx + 1) % accents.length];
-    document.documentElement.style.setProperty('--color-accent', next);
-    localStorage.setItem('accent-color', next);
-  }
-
-  document.getElementById('accent-switcher')?.addEventListener('click', cycleAccent);
-  document.querySelector('.accent-switcher-mobile')?.addEventListener('click', cycleAccent);
-  document.querySelector('.sm-accent-btn')?.addEventListener('click', cycleAccent);
-
-  // ── Staggered mobile menu ──
-  const toggleBtn = document.getElementById('sm-toggle');
-  const bar1 = document.getElementById('bar1');
-  const bar2 = document.getElementById('bar2');
-  const bar3 = document.getElementById('bar3');
-  const overlay = document.getElementById('sm-overlay');
-  const panel = document.getElementById('sm-panel');
-  const prelayers = [
-    document.getElementById('sm-prelayer-0'),
-    document.getElementById('sm-prelayer-1'),
-  ].filter(Boolean) as HTMLElement[];
-
-  const itemLabels = document.querySelectorAll<HTMLElement>('.sm-item-label');
-  const items = document.querySelectorAll<HTMLElement>('.sm-item');
-  const smAccentBtn = document.querySelector<HTMLElement>('.sm-accent-btn');
-
-  let menuOpen = false;
-  let busy = false;
-  let openTl: gsap.core.Timeline | null = null;
-
-  if (toggleBtn && bar1 && bar2 && bar3 && overlay && panel) {
-    // Initial states
-    gsap.set([...prelayers, panel], { xPercent: 100 });
-    gsap.set(itemLabels, { yPercent: 140, rotate: 10 });
-    gsap.set(items, { '--sm-num-opacity': 0 } as any);
-    if (smAccentBtn) gsap.set(smAccentBtn, { opacity: 0 });
-
-    function playOpen() {
-      if (busy) return;
-      busy = true;
-      openTl?.kill();
-
-      gsap.set(itemLabels, { yPercent: 140, rotate: 10 });
-      gsap.set(items, { '--sm-num-opacity': 0 } as any);
-      if (smAccentBtn) gsap.set(smAccentBtn, { opacity: 0 });
-
-      overlay!.style.pointerEvents = 'auto';
-
-      const tl = gsap.timeline({
-        onComplete: () => { busy = false; }
-      });
-
-      prelayers.forEach((layer, i) => {
-        tl.to(layer, { xPercent: 0, duration: 0.5, ease: 'power4.out' }, i * 0.07);
-      });
-
-      const panelStart = prelayers.length * 0.07 + 0.08;
-      tl.to(panel, { xPercent: 0, duration: 0.65, ease: 'power4.out' }, panelStart);
-
-      const itemsStart = panelStart + 0.65 * 0.15;
-      tl.to(itemLabels, {
-        yPercent: 0, rotate: 0, duration: 1, ease: 'power4.out',
-        stagger: { each: 0.08, from: 'start' }
-      }, itemsStart);
-
-      tl.to(items, {
-        '--sm-num-opacity': 1, duration: 0.6, ease: 'power2.out',
-        stagger: { each: 0.06, from: 'start' }
-      } as any, itemsStart + 0.1);
-
-      if (smAccentBtn) {
-        tl.to(smAccentBtn, { opacity: 1, duration: 0.5, ease: 'power2.out' }, itemsStart + 0.3);
-      }
-
-      openTl = tl;
-    }
-
-    function playClose() {
-      openTl?.kill();
-      openTl = null;
-      busy = true;
-
-      gsap.to([...prelayers, panel], {
-        xPercent: 100, duration: 0.32, ease: 'power3.in',
-        overwrite: 'auto',
-        onComplete: () => {
-          overlay!.style.pointerEvents = 'none';
-          gsap.set(itemLabels, { yPercent: 140, rotate: 10 });
-          gsap.set(items, { '--sm-num-opacity': 0 } as any);
-          if (smAccentBtn) gsap.set(smAccentBtn, { opacity: 0 });
-          busy = false;
-        }
-      });
-    }
-
-    function animateIcon(opening: boolean) {
-      if (opening) {
-        gsap.to(bar1, { rotation: 45, y: 4, duration: 0.25 });
-        gsap.to(bar2, { autoAlpha: 0, duration: 0.15 });
-        gsap.to(bar3, { rotation: -45, y: -4, duration: 0.25 });
-      } else {
-        gsap.to(bar1, { rotation: 0, y: 0, duration: 0.25 });
-        gsap.to(bar2, { autoAlpha: 1, duration: 0.15 });
-        gsap.to(bar3, { rotation: 0, y: 0, duration: 0.25 });
-      }
-    }
-
-    function toggleMenu() {
-      menuOpen = !menuOpen;
-      toggleBtn!.setAttribute('aria-expanded', String(menuOpen));
-      if (menuOpen) { playOpen(); } else { playClose(); }
-      animateIcon(menuOpen);
-    }
-
-    function closeMenu() {
-      if (!menuOpen) return;
-      menuOpen = false;
-      toggleBtn!.setAttribute('aria-expanded', 'false');
-      playClose();
-      animateIcon(false);
-    }
-
-    toggleBtn.addEventListener('click', toggleMenu);
-
-    document.querySelectorAll<HTMLElement>('#sm-nav-list .sm-item').forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
-  }
+    const r = button.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty('--x', `${x}px`);
+    root.style.setProperty('--y', `${y}px`);
+    root.style.setProperty('--end-radius', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.dataset.themeTransition = next === 'dark' ? 'to-dark' : 'to-light';
+    document.startViewTransition(apply).finished.finally(() => delete root.dataset.themeTransition);
+  });
 </script>

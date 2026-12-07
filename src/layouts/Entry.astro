@@ -1,0 +1,89 @@
+---
+import Base from './Base.astro';
+import { formatDate, readingTime } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  date?: Date;
+  banner?: string;
+  /** social preview image; defaults to the banner */
+  image?: string;
+  body?: string;
+}
+
+const { title, description, date, banner, image = banner, body } = Astro.props;
+
+// keep hyphenated words like "super-agent" on one line
+const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span class="nowrap">${w}</span>`);
+---
+
+<Base title={title} description={description} image={image} type="article">
+  <article>
+    <header>
+      {banner && <img class="banner" src={banner} alt="" loading="eager" />}
+      <h1 set:html={nowrapHyphens(title)} />
+      {date && (
+        <p class="muted small" style="margin:0">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read ·
+          <button class="share" type="button" data-title={title} aria-label="Copy link" title="Copy link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="link">
+                <path class="a" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+                <path class="b" d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+              </g>
+              <path class="tick" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+            </svg>
+          </button>
+        </p>
+      )}
+    </header>
+    <div class="reading" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><circle class="fill" cx="10" cy="10" r="8" pathLength="100" /></svg>
+      <span class="pct" aria-hidden="true">0%</span>
+    </div>
+    <div class="prose"><slot /></div>
+    <footer class="end"><a class="back" href="/">Back home</a></footer>
+  </article>
+</Base>
+
+<script>
+  // Phones open the system share sheet; elsewhere the link is copied and the
+  // icon turns into a tick for a moment.
+  const button = document.querySelector<HTMLButtonElement>('.share');
+  button?.addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: button.dataset.title, url }); } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      button.classList.add('copied');
+      button.setAttribute('aria-label', 'Link copied');
+      setTimeout(() => { button.classList.remove('copied'); button.setAttribute('aria-label', 'Copy link'); }, 1600);
+    } catch {}
+  });
+
+  // Floating reading bubble: appears once you start reading and shows how
+  // far through the essay you are.
+  const bubble = document.querySelector<HTMLElement>('.reading');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (bubble && prose) {
+    const pct = bubble.querySelector<HTMLElement>('.pct')!;
+    const fill = bubble.querySelector<SVGCircleElement>('.fill')!;
+    const update = () => {
+      const r = prose.getBoundingClientRect();
+      const p = Math.round(Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))) * 100);
+      pct.textContent = `${p}%`;
+      bubble.setAttribute('aria-valuenow', String(p));
+      fill.style.strokeDasharray = `${p} 100`;
+      // show once the title has scrolled away, until the essay ends
+      bubble.classList.toggle('shown', r.top < 0 && r.bottom > innerHeight * 0.6);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
