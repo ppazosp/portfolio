@@ -7,13 +7,15 @@ interface Props {
   description: string;
   date?: Date;
   banner?: string;
+  /** social preview image; defaults to the banner */
+  image?: string;
   body?: string;
 }
 
-const { title, description, date, banner, body } = Astro.props;
+const { title, description, date, banner, image = banner, body } = Astro.props;
 ---
 
-<Base title={title} description={description} image={banner} type="article">
+<Base title={title} description={description} image={image} type="article">
   <article>
     <header>
       {banner && <img class="banner" src={banner} alt="" loading="eager" />}

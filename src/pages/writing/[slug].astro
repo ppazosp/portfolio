@@ -11,4 +11,4 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<Entry {...entry.data} body={entry.body}><Content /></Entry>
+<Entry {...entry.data} image={`/og/${entry.id}.png`} body={entry.body}><Content /></Entry>
