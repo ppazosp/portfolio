@@ -2,7 +2,6 @@
 title: Leave no state behind
 date: 2026-08-17
 description: An agent should be able to lose its machine at any turn boundary and carry on from a different one. Almost none of them can.
-banner: /images/ships.webp
 tags:
   - agents
   - harnesses

@@ -2,7 +2,6 @@
 title: Be more ambitious
 date: 2026-11-14
 description: My DevFest Santiago talk, written down. Software has always been built and used by humans. Agents now build it, and are starting to use it. The next wave is agents building for agents, and it asks which parts of the path we only walked because we were the ones on it.
-banner: /images/hill.webp
 tags:
   - talks
   - agents
