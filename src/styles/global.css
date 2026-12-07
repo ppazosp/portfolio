@@ -136,8 +136,6 @@ section > h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 0
 .rows li { display: flex; align-items: center; gap: 1.5rem; padding: 0.45rem 0; }
 .rows .main { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rows .logo { width: 20px; height: 20px; border-radius: 5px; vertical-align: -0.25em; margin-right: 0.55rem; }
-/* the OSIX tile is white, so it gets a black edge to hold its shape */
-.rows .logo[data-edge] { outline: 1px solid #000; outline-offset: -1px; }
 .rows .sep { margin: 0 0.15rem; opacity: 0.7; }
 .work > li { display: block; padding: 0.45rem 0 0.6rem; }
 .work .org { display: flex; align-items: center; gap: 1.5rem; }

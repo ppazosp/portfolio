@@ -2,8 +2,6 @@
 // Company and project logos, as their original colour icons.
 interface Props { name: 'omnia' | 'osix' | 'gitisle' | 'agrex'; class?: string }
 const { name, class: className = 'logo' } = Astro.props;
-// only the white OSIX tile needs an edge
-const edge = name === 'osix' ? '' : undefined;
 ---
 
-<img class={className} src={`/logos/${name}.png`} alt="" width="20" height="20" data-edge={edge} />
+<img class={className} src={`/logos/${name}.png`} alt="" width="20" height="20" />
