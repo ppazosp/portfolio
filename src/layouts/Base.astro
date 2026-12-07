@@ -1,369 +1,43 @@
 ---
 import '../styles/global.css';
-import { getPortfolioConfig, getLocaleFromUrl, type Locale } from '../lib/i18n';
-import Header from '../components/Header.astro';
+import { site } from '../lib/site';
 
-export interface Props {
-  title: string;
+interface Props {
+  title?: string;
   description?: string;
   image?: string;
   type?: 'website' | 'article';
-  canonical?: string;
-  locale?: Locale;
 }
 
-const currentUrl = new URL(Astro.request.url);
-const locale = Astro.props.locale || getLocaleFromUrl(currentUrl);
-const portfolioConfig = getPortfolioConfig(locale);
-
-const {
-  title,
-  description = portfolioConfig.seo.description,
-  image = portfolioConfig.seo.ogImage,
-  type = 'website',
-  canonical,
-} = Astro.props;
-
-const canonicalUrl = canonical || currentUrl.href;
-
-const basePathname = currentUrl.pathname.replace(/^\/es/, '') || '/';
-const alternateUrls = {
-  en: `${Astro.site}${basePathname}`,
-  es: `${Astro.site}/es${basePathname === '/' ? '' : basePathname}`
-};
+const { title, description = site.description, image = '/og-image.png', type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const isHome = Astro.url.pathname === '/';
 ---
 
-<!DOCTYPE html>
-<html lang={locale}>
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="en" href={alternateUrls.en} />
-    <link rel="alternate" hreflang="es" href={alternateUrls.es} />
-    <link rel="alternate" hreflang="x-default" href={alternateUrls.en} />
-    <meta property="og:type" content={type} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta name="image" property="og:image" content={new URL(image, Astro.site || currentUrl).href} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:site_name" content={portfolioConfig.seo.siteName} />
-    <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(image, currentUrl).href} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class="bg-background text-foreground antialiased">
-    <script is:inline>
-      (function(){var c=localStorage.getItem('accent-color');if(c)document.documentElement.style.setProperty('--color-accent',c)})();
-    </script>
-    <!-- Page Loader -->
-    <div class="page-loader" id="page-loader">
-      <svg viewBox="0 0 48 48" class="w-12 h-12" id="loader-text">
-        <rect x="4" y="8" width="24" height="8" class="fill-accent"/>
-        <rect x="20" y="16" width="8" height="4" class="fill-accent"/>
-        <rect x="4" y="20" width="24" height="8" class="fill-accent"/>
-        <rect x="4" y="32" width="12" height="8" class="fill-accent"/>
-        <rect x="32" y="8" width="12" height="8" class="fill-foreground"/>
-        <rect x="32" y="20" width="12" height="8" class="fill-foreground"/>
-        <rect x="20" y="32" width="24" height="8" class="fill-foreground"/>
-      </svg>
-      <div class="loader-bar" id="loader-bar"></div>
-    </div>
-
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-background focus:rounded">
-      Skip to main content
-    </a>
-
-    <Header locale={locale} />
-
-    <main id="main">
+  <body>
+    <main>
+      {!isHome && <nav><a href="/">← {site.name}</a></nav>}
       <slot />
     </main>
-
-    <!-- Panel nav dots (only rendered if panels exist, managed by script) -->
-    <div class="panel-nav hidden" id="panel-nav"></div>
-
-    <!-- Fixed section header (name + progress line) -->
-    <div class="fixed-section-header" id="fixed-section-header" style="opacity:0;">
-      <div class="fsh-text-mask">
-        <span class="fsh-text" id="fsh-text"></span>
-      </div>
-      <div class="fsh-line" id="fsh-line"></div>
-    </div>
-
-    <!-- Footer for non-panel pages -->
-    <footer id="site-footer" class="border-t border-border py-6">
-      <div class="max-w-[1400px] mx-auto px-6 md:px-12">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs text-muted">{portfolioConfig.footer.location}</span>
-          <a href={portfolioConfig.footer.sourceCode.url} target="_blank" rel="noopener noreferrer"
-             class="font-mono text-xs text-muted hover:text-accent transition-colors">{portfolioConfig.footer.sourceCode.text}</a>
-        </div>
-      </div>
-    </footer>
-
-    <!-- ═══ Panel slideshow engine (GSAP Observer) ═══ -->
-    <script>
-      import gsap from 'gsap';
-      import { Observer } from 'gsap/Observer';
-
-      gsap.registerPlugin(Observer);
-
-      const panels = document.querySelectorAll<HTMLElement>('section.panel');
-
-      // Only activate panel mode if panels exist
-      if (panels.length > 0) {
-        document.body.classList.add('panel-mode');
-        document.getElementById('site-footer')?.remove();
-
-        const outerWrappers = gsap.utils.toArray<HTMLElement>('.panel-outer');
-        const innerWrappers = gsap.utils.toArray<HTMLElement>('.panel-inner');
-        const bgElements = gsap.utils.toArray<HTMLElement>('.panel-bg');
-
-        let currentIndex = -1;
-        let animating = false;
-        const wrap = gsap.utils.wrap(0, panels.length);
-
-        // Initial state: all sections hidden off-screen
-        gsap.set(outerWrappers, { yPercent: 100 });
-        gsap.set(innerWrappers, { yPercent: -100 });
-
-        // Build panel nav dots
-        const panelNav = document.getElementById('panel-nav');
-        if (panelNav) {
-          panelNav.classList.remove('hidden');
-          panels.forEach((_, i) => {
-            const dot = document.createElement('button');
-            dot.className = 'panel-dot';
-            dot.dataset.panel = String(i);
-            dot.addEventListener('click', () => {
-              if (!animating && i !== currentIndex) {
-                gotoSection(i, i > currentIndex ? 1 : -1);
-              }
-            });
-            panelNav.appendChild(dot);
-          });
-        }
-
-        // Build fixed section header
-        const fshHeader = document.getElementById('fixed-section-header');
-        const fshText = document.getElementById('fsh-text');
-        const fshLine = document.getElementById('fsh-line');
-
-        // Extract section names from panels
-        const panelNames: string[] = [];
-        panels.forEach((p, i) => {
-          if (i === 0) {
-            panelNames.push('Home');
-          } else {
-            const label = p.querySelector('.section-label span');
-            panelNames.push(label ? label.textContent || '' : '');
-          }
-        });
-
-        // Hide original section-labels on mobile (fixed header replaces them)
-        const isMobile = window.matchMedia('(max-width: 1024px)').matches;
-        if (isMobile) {
-          document.querySelectorAll('.section-label').forEach(el => {
-            (el as HTMLElement).style.visibility = 'hidden';
-          });
-        }
-
-        // Build progress segments in the line
-        if (fshLine) {
-          for (let i = 0; i < panels.length; i++) {
-            const seg = document.createElement('div');
-            seg.className = 'fsh-seg';
-            seg.dataset.seg = String(i);
-            fshLine.appendChild(seg);
-          }
-        }
-
-        let currentName = '';
-        function updateSectionHeader(index: number, animate = true) {
-          if (!fshHeader || !fshText) return;
-
-          gsap.to(fshHeader, { opacity: 1, duration: 0.3 });
-
-          const newName = panelNames[index] || '';
-          if (newName === currentName) return;
-
-          if (animate && currentName) {
-            // Fancy text swap: mask wipe out then in
-            gsap.to(fshText, {
-              y: -14,
-              opacity: 0,
-              duration: 0.25,
-              ease: "power2.in",
-              onComplete: () => {
-                fshText.textContent = newName;
-                gsap.fromTo(fshText,
-                  { y: 14, opacity: 0 },
-                  { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }
-                );
-              }
-            });
-          } else {
-            fshText.textContent = newName;
-            gsap.set(fshText, { y: 0, opacity: 1 });
-          }
-          currentName = newName;
-
-          // Update segments
-          document.querySelectorAll('.fsh-seg').forEach(seg => {
-            const segIdx = parseInt((seg as HTMLElement).dataset.seg || '-1');
-            seg.classList.toggle('active', segIdx === index);
-            seg.classList.toggle('passed', segIdx < index);
-          });
-        }
-
-        function updateDots(index: number) {
-          document.querySelectorAll('.panel-dot').forEach((dot, i) => {
-            dot.classList.toggle('active', i === index);
-          });
-          document.querySelectorAll('.nav-link[data-panel]').forEach((link) => {
-            const panelIdx = parseInt((link as HTMLElement).dataset.panel || '-1');
-            link.classList.toggle('active', panelIdx === index);
-          });
-          updateSectionHeader(index);
-        }
-
-        function gotoSection(index: number, direction: number) {
-          index = wrap(index);
-          animating = true;
-
-          const fromTop = direction === -1;
-          const dFactor = fromTop ? -1 : 1;
-
-          const tl = gsap.timeline({
-            defaults: { duration: 1.5, ease: "power3.inOut" },
-            onComplete: () => { animating = false; }
-          });
-
-          if (currentIndex >= 0) {
-            // Animate current section OUT
-            gsap.set(panels[currentIndex], { zIndex: 0 });
-            tl.to(outerWrappers[currentIndex], { yPercent: -100 * dFactor }, 0)
-              .to(innerWrappers[currentIndex], { yPercent: 100 * dFactor }, 0)
-              .to(bgElements[currentIndex], { scale: 1.15 }, 0);
-          }
-
-          // Animate new section IN
-          gsap.set(panels[index], { visibility: "visible", zIndex: 1 });
-          gsap.set(outerWrappers[index], { yPercent: 100 * dFactor });
-          gsap.set(innerWrappers[index], { yPercent: -100 * dFactor });
-
-          tl.to(outerWrappers[index], { yPercent: 0 }, 0)
-            .to(innerWrappers[index], { yPercent: 0 }, 0)
-            .fromTo(bgElements[index], { scale: 1.15 }, { scale: 1 }, 0);
-
-          // Animate heading text
-          const heading = panels[index].querySelector('.panel-heading');
-          if (heading) {
-            tl.from(heading, {
-              y: 60 * dFactor,
-              autoAlpha: 0,
-              duration: 0.8,
-              ease: "power3.out"
-            }, 0.4);
-          }
-
-          currentIndex = index;
-          updateDots(index);
-        }
-
-        // Find carousel panel indices
-        const projectsPanelIndex = Array.from(panels).findIndex(p => p.id === 'projects');
-        const experiencePanelIndex = Array.from(panels).findIndex(p => p.id === 'experience');
-
-        function getActiveCarousel() {
-          if (currentIndex === projectsPanelIndex) return (window as any).__carousel;
-          if (currentIndex === experiencePanelIndex) return (window as any).__expCarousel;
-          return null;
-        }
-
-        // Observer: detect scroll/touch/wheel
-        Observer.create({
-          type: "wheel,touch,pointer",
-          wheelSpeed: -1,
-          onDown: () => {
-            if (animating) return;
-            const c = getActiveCarousel();
-            if (c) {
-              if (c.isAnimating()) return;
-              if (!c.isFirst()) { c.prev(); return; }
-            }
-            gotoSection(currentIndex - 1, -1);
-          },
-          onUp: () => {
-            if (animating) return;
-            const c = getActiveCarousel();
-            if (c) {
-              if (c.isAnimating()) return;
-              if (!c.isLast()) { c.next(); return; }
-            }
-            gotoSection(currentIndex + 1, 1);
-          },
-          tolerance: 10,
-          preventDefault: true
-        });
-
-        // Header nav click handling
-        document.querySelectorAll('[data-panel]').forEach(link => {
-          link.addEventListener('click', (e) => {
-            const target = parseInt((link as HTMLElement).dataset.panel || '0');
-            if (!isNaN(target) && target !== currentIndex && !animating) {
-              e.preventDefault();
-              gotoSection(target, target > currentIndex ? 1 : -1);
-            }
-          });
-        });
-
-        // Page loader then show first section
-        const loader = document.getElementById('page-loader');
-        const loaderBar = document.getElementById('loader-bar');
-        const loaderText = document.getElementById('loader-text');
-
-        if (loader && loaderBar && loaderText) {
-          const loaderTl = gsap.timeline({
-            onComplete: () => gotoSection(0, 1)
-          });
-          loaderTl.to(loaderBar, { width: '100%', duration: 0.6, ease: "power2.inOut" })
-            .to(loaderText, { autoAlpha: 0, scale: 0.8, duration: 0.2 })
-            .to(loader, { yPercent: -100, duration: 0.6, ease: "power3.inOut" })
-            .set(loader, { display: 'none' });
-        } else {
-          gotoSection(0, 1);
-        }
-
-        // Hero text animation (only for first section, after initial reveal)
-        setTimeout(() => {
-          gsap.to('.hero-line', { y: 0, duration: 1.2, stagger: 0.1, ease: "power4.out" });
-          gsap.to('.hero-fade', { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12, delay: 0.5, ease: "power3.out" });
-        }, 1800);
-
-      } else {
-        // Non-panel pages (blog etc): just run the loader
-        const loader = document.getElementById('page-loader');
-        const loaderBar = document.getElementById('loader-bar');
-        const loaderText = document.getElementById('loader-text');
-        if (loader && loaderBar && loaderText) {
-          gsap.timeline()
-            .to(loaderBar, { width: '100%', duration: 0.6, ease: "power2.inOut" })
-            .to(loaderText, { autoAlpha: 0, scale: 0.8, duration: 0.2 })
-            .to(loader, { yPercent: -100, duration: 0.6, ease: "power3.inOut" })
-            .set(loader, { display: 'none' });
-        }
-      }
-    </script>
   </body>
 </html>

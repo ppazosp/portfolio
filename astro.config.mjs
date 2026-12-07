@@ -1,32 +1,12 @@
 import { defineConfig } from 'astro/config';
+import { remarkWikilinks } from './src/lib/wikilinks.mjs';
 
-import tailwindcss from '@tailwindcss/vite';
-import react from '@astrojs/react';
-import paraglide from '@inlang/paraglide-astro';
-
-// https://astro.build/config
 export default defineConfig({
   site: 'https://ppazosp.dev',
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'es'],
-    routing: {
-      prefixDefaultLocale: false,  // '/' for English, '/es/' for Spanish
-      redirectToDefaultLocale: false
-    }
+  markdown: {
+    remarkPlugins: [remarkWikilinks],
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+    },
   },
-  vite: {
-    // @ts-ignore
-    plugins: [...tailwindcss()]
-  },
-  integrations: [
-    react(),
-    paraglide({
-      project: './project.inlang',
-      outdir: './src/paraglide'
-    })
-  ],
-  build: {
-    inlineStylesheets: 'auto',
-  }
 });

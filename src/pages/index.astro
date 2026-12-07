@@ -1,24 +1,63 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Projects from '../components/Projects.astro';
-import TechStack from '../components/TechStack.astro';
-import Experience from '../components/Experience.astro';
-import Contact from '../components/Contact.astro';
-import LanguageDetector from '../components/LanguageDetector.astro';
-import { getPortfolioConfig } from '../lib/i18n';
+import { site, experience, essays, projects, formatDate } from '../lib/site';
 
-const locale = 'en';
-const portfolioConfig = getPortfolioConfig(locale);
+const allEssays = await essays();
+const allProjects = await projects();
 ---
 
-<LanguageDetector />
-<Base title={portfolioConfig.seo.title} locale={locale}>
-  <Hero locale={locale} />
-  <About locale={locale} />
-  <Projects locale={locale} />
-  <TechStack locale={locale} />
-  <Experience locale={locale} />
-  <Contact locale={locale} />
+<Base>
+  <div class="intro">
+    <h1>{site.name}</h1>
+    <p>
+      I'm an engineer from Galicia, Spain, working at <a href="https://useomnia.com">Omnia</a>. I'm here for the
+      0→1: building what didn't exist yesterday and shipping things that move something forward, even a little.
+      Lately that means the unglamorous part of agents (the harness, the sandboxes, durable state, recovery when
+      things break) and making AI-assisted coding something I can trust.
+    </p>
+    <div class="links">
+      {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+  </div>
+
+  <section>
+    <h2>Experience</h2>
+    <ul class="list">
+      {experience.map((e) => (
+        <li>
+          <span class="main">
+            {e.href ? <a href={e.href}>{e.org}</a> : e.org}
+            <span class="sub">{e.role}</span>
+          </span>
+          <span class="meta">{e.years}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <ul class="list">
+      {allProjects.map((p) => (
+        <li>
+          <span class="main">
+            <a href={`/projects/${p.id}`}>{p.data.title}</a>
+            <span class="sub">{p.data.description}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Essays</h2>
+    <ul class="list">
+      {allEssays.map((e) => (
+        <li>
+          <span class="main"><a href={`/essays/${e.id}`}>{e.data.title}</a></span>
+          <span class="meta">{formatDate(e.data.date, { year: 'numeric', month: 'short' })}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Base>

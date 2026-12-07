@@ -1,0 +1,30 @@
+---
+import Base from './Base.astro';
+import { formatDate, readingTime } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  date?: Date;
+  banner?: string;
+  body?: string;
+}
+
+const { title, description, date, banner, body } = Astro.props;
+---
+
+<Base title={title} description={description} image={banner} type="article">
+  <article>
+    <header>
+      {banner && <img class="banner" src={banner} alt="" loading="eager" />}
+      <h1>{title}</h1>
+      {date && (
+        <p class="muted small" style="margin:0">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
+        </p>
+      )}
+    </header>
+    <div class="prose"><slot /></div>
+    <footer class="end"><a href="/">← All essays and projects</a></footer>
+  </article>
+</Base>
