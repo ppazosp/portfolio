@@ -25,19 +25,19 @@ const nowrapHyphens = (t: string) => escape(t).replace(/\S+-\S+/g, (w) => `<span
       {banner && <img class="banner" src={banner} alt="" loading="eager" />}
       <h1 set:html={nowrapHyphens(title)} />
       {date && (
-        <div class="byline">
-          <p class="muted small">
-            <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
-          </p>
-          <button class="share" type="button" data-title={title}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
-            <span>Share</span>
-          </button>
-        </div>
+        <p class="muted small" style="margin:0">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingTime(body)} min read
+        </p>
       )}
     </header>
     <div class="prose"><slot /></div>
-    <footer class="end"><a href="/">← Back home</a></footer>
+    <footer class="end">
+      <a href="/">← Back home</a>
+      <button class="share" type="button" data-title={title}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+        <span>Share</span>
+      </button>
+    </footer>
   </article>
 </Base>
 

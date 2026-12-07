@@ -21,10 +21,26 @@ const home = Astro.url.pathname === '/';
 <script>
   // Flip between light and dark, starting from whatever is showing now, and
   // remember the choice. Without a saved choice the page follows the system.
+  // Where the browser supports view transitions, the new theme is revealed as
+  // a circle: growing out of the button into light, shrinking into it for dark.
   const root = document.documentElement;
-  document.querySelector('.theme')?.addEventListener('click', () => {
+  const button = document.querySelector<HTMLButtonElement>('.theme');
+
+  button?.addEventListener('click', () => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    root.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    const next = dark ? 'light' : 'dark';
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+
+    const r = button.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty('--x', `${x}px`);
+    root.style.setProperty('--y', `${y}px`);
+    root.style.setProperty('--end-radius', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.dataset.themeTransition = next === 'dark' ? 'to-dark' : 'to-light';
+    document.startViewTransition(apply).finished.finally(() => delete root.dataset.themeTransition);
   });
 </script>

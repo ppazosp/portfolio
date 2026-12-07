@@ -77,8 +77,7 @@ header.site .mark svg { display: block; width: auto; height: 56px; }
 .socials a:hover { color: var(--fg); }
 .socials svg { display: block; width: 20px; height: 20px; }
 .nowrap { white-space: nowrap; }
-.byline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.byline p { margin: 0; }
+.end { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .share { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); padding: 0.25rem; margin: -0.25rem; }
 .share:hover { color: var(--fg); }
 .share:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; border-radius: 4px; }
@@ -166,3 +165,43 @@ article header p { color: var(--muted); }
 .prose .footnotes h2 { display: none; }
 
 footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.95rem; }
+
+/* Motion ------------------------------------------------------------------ */
+
+/* hovers ease instead of snapping */
+a, button, .socials a, .theme, .share {
+  transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease, background-color 160ms ease;
+}
+
+/* page changes: the old page fades out quickly, the new one fades in; the
+   header stays put */
+@view-transition { navigation: auto; }
+header.site { view-transition-name: site-header; }
+::view-transition-old(root) { animation: 90ms ease-in both page-out; }
+::view-transition-new(root) { animation: 160ms ease-out both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+
+/* theme switch: a circle centred on the toggle (see Header.astro) */
+[data-theme-transition]::view-transition-old(root),
+[data-theme-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* the header joins the circle instead of being captured on its own */
+[data-theme-transition] header.site { view-transition-name: none; }
+[data-theme-transition="to-light"]::view-transition-old(root) { z-index: 1; }
+[data-theme-transition="to-light"]::view-transition-new(root) { z-index: 2; animation: circle-grow 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+[data-theme-transition="to-dark"]::view-transition-old(root) { z-index: 2; animation: circle-shrink 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+[data-theme-transition="to-dark"]::view-transition-new(root) { z-index: 1; }
+@keyframes circle-grow {
+  from { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
+  to { clip-path: circle(var(--end-radius, 150%) at var(--x, 50%) var(--y, 50%)); }
+}
+@keyframes circle-shrink {
+  from { clip-path: circle(var(--end-radius, 150%) at var(--x, 50%) var(--y, 50%)); }
+  to { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a, button, .socials a, .theme, .share { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
