@@ -1,3 +1,8 @@
+@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/fonts/geist-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Serif'; src: url('/fonts/geist-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
 :root {
   --bg: #fcfcfb;
   --fg: #1a1a1a;
@@ -6,6 +11,9 @@
   --accent: #d9480f;
   --code-bg: #f3f3f1;
   --measure: 38rem;
+  --sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --serif: 'Geist Serif', Georgia, serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   color-scheme: light dark;
 }
 
@@ -29,7 +37,7 @@
 html {
   background: var(--bg);
   color: var(--fg);
-  font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 17px/1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -45,17 +53,20 @@ main {
 a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
-nav { margin-bottom: 3rem; font-size: 0.9rem; }
-nav a { color: var(--muted); text-decoration: none; }
+header.site { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
+header.site .name { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0; text-decoration: none; }
+header.site a.name:hover { color: inherit; }
+.socials { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.socials a { color: var(--muted); display: block; padding: 0.25rem; margin: -0.25rem; }
+.socials a:hover { color: var(--fg); }
+.socials svg { display: block; }
 
-h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; margin: 0 0 0.25rem; }
+h1 { font-family: var(--serif); font-size: 2.25rem; font-weight: 400; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 0.5rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.875rem; }
 
 /* home */
-.intro p { margin: 1.25rem 0 0; }
-.links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 1.25rem; font-size: 0.9rem; }
-.links a { color: var(--muted); }
+.intro { margin: 0; }
 
 section { margin-top: 3.5rem; }
 section > h2 {
@@ -74,7 +85,7 @@ section > h2 {
 /* article */
 article header { margin-bottom: 2.5rem; }
 article header .banner { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 6px; margin-bottom: 2rem; display: block; }
-.prose h2 { font-size: 1.15rem; font-weight: 600; margin: 2.75rem 0 0.5rem; }
+.prose h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; line-height: 1.25; margin: 2.75rem 0 0.5rem; }
 .prose h3 { font-size: 1rem; font-weight: 600; margin: 2rem 0 0.25rem; }
 .prose p, .prose ul, .prose ol, .prose blockquote, .prose pre, .prose table { margin: 0 0 1.25rem; }
 .prose ul, .prose ol { padding-left: 1.25rem; }
@@ -83,7 +94,7 @@ article header .banner { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; bo
 .prose img { max-width: 100%; height: auto; display: block; margin: 2rem auto 0.5rem; border-radius: 4px; }
 .prose img + em, .prose p > em:only-child { display: block; text-align: center; color: var(--muted); font-size: 0.875rem; }
 .prose blockquote { border-left: 2px solid var(--faint); padding-left: 1rem; color: var(--muted); margin-left: 0; }
-.prose code { font: 0.85em ui-monospace, 'SF Mono', Menlo, monospace; background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
+.prose code { font: 0.85em var(--mono); background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
 .prose pre { padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
 .prose pre code { background: none; padding: 0; font-size: inherit; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 0.9rem; display: block; overflow-x: auto; }

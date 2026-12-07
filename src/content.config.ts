@@ -20,6 +20,6 @@ const schema = z
   }));
 
 export const collections = {
-  essays: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/essays' }), schema }),
+  writing: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/writing' }), schema }),
   projects: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/projects' }), schema }),
 };

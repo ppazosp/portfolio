@@ -1,6 +1,6 @@
 // Turns Obsidian wikilinks into normal links, so essays can be written in Obsidian.
-//   [[slug]]              -> essay link, text is the essay's title
-//   [[slug|text]]         -> essay link with custom text
+//   [[slug]]              -> writing link, text is the essay's title
+//   [[slug|text]]         -> writing link with custom text
 //   [[projects/slug|x]]   -> project link
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -9,13 +9,13 @@ const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 function titles() {
   const map = new Map();
-  for (const dir of ['essays', 'projects']) {
+  for (const dir of ['writing', 'projects']) {
     for (const file of readdirSync(new URL(`${dir}/`, CONTENT))) {
       if (!file.endsWith('.md')) continue;
       const text = readFileSync(new URL(`${dir}/${file}`, CONTENT), 'utf8');
       const title = text.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1];
       const slug = file.replace(/\.md$/, '');
-      map.set(dir === 'essays' ? slug : `projects/${slug}`, title ?? slug);
+      map.set(dir === 'writing' ? slug : `projects/${slug}`, title ?? slug);
     }
   }
   return map;
@@ -23,7 +23,7 @@ function titles() {
 
 function hrefFor(target) {
   const clean = target.trim().replace(/^posts\//, '').replace(/#.*$/, '');
-  return clean.startsWith('projects/') ? `/${clean}` : `/essays/${clean}`;
+  return clean.startsWith('projects/') ? `/${clean}` : `/writing/${clean}`;
 }
 
 function rewrite(node, map) {

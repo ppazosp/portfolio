@@ -1,24 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, experience, essays, projects, formatDate } from '../lib/site';
+import { experience, writing, projects, formatDate } from '../lib/site';
 
-const allEssays = await essays();
+const allWriting = await writing();
 const allProjects = await projects();
 ---
 
 <Base>
-  <div class="intro">
-    <h1>{site.name}</h1>
-    <p>
-      I'm an engineer from Galicia, Spain, working at <a href="https://useomnia.com">Omnia</a>. I'm here for the
-      0→1: building what didn't exist yesterday and shipping things that move something forward, even a little.
-      Lately that means the unglamorous part of agents (the harness, the sandboxes, durable state, recovery when
-      things break) and making AI-assisted coding something I can trust.
-    </p>
-    <div class="links">
-      {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
-    </div>
-  </div>
+  <p class="intro">
+    I'm an engineer from Galicia, Spain, working at <a href="https://useomnia.com">Omnia</a>. I care about the
+    <a href="/writing/pursue-the-1">0→1</a>: making something that didn't exist before, instead of copying what
+    already works. It rarely looks like a big invention. Usually it's a small edge nobody bothered to push, buried in
+    the unglamorous part of a field. And if I only get to 0.2, that's still ground someone else can build the 1 on.
+    Right now my edge is AI agents: the harness, the sandboxes, durable state, recovery when things break, and making
+    AI-assisted coding something I can trust.
+  </p>
 
   <section>
     <h2>Experience</h2>
@@ -26,7 +22,7 @@ const allProjects = await projects();
       {experience.map((e) => (
         <li>
           <span class="main">
-            {e.href ? <a href={e.href}>{e.org}</a> : e.org}
+            <a href={e.href}>{e.org}</a>
             <span class="sub">{e.role}</span>
           </span>
           <span class="meta">{e.years}</span>
@@ -50,11 +46,11 @@ const allProjects = await projects();
   </section>
 
   <section>
-    <h2>Essays</h2>
+    <h2>Writing</h2>
     <ul class="list">
-      {allEssays.map((e) => (
+      {allWriting.map((e) => (
         <li>
-          <span class="main"><a href={`/essays/${e.id}`}>{e.data.title}</a></span>
+          <span class="main"><a href={`/writing/${e.id}`}>{e.data.title}</a></span>
           <span class="meta">{formatDate(e.data.date, { year: 'numeric', month: 'short' })}</span>
         </li>
       ))}

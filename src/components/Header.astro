@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+
+const isHome = Astro.url.pathname === '/';
+const Name = isHome ? 'h1' : 'a';
+---
+
+<header class="site">
+  <Name class="name" href={isHome ? undefined : '/'}>{site.name}</Name>
+  <ul class="socials">
+    {site.socials.map((s) => (
+      <li><a href={s.href} aria-label={s.label} title={s.label} rel="me"><Icon name={s.icon} /></a></li>
+    ))}
+  </ul>
+</header>

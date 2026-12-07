@@ -2,27 +2,23 @@ import { getCollection } from 'astro:content';
 
 export const site = {
   name: 'Pablo Pazos',
-  title: 'Pablo Pazos',
   description:
-    'Engineer from Galicia, Spain. I build the unglamorous parts of AI agents: harnesses, sandboxes, durable state. Essays and projects.',
-  links: [
-    { label: 'GitHub', href: 'https://github.com/ppazosp' },
-    { label: 'X', href: 'https://x.com/ppazosp' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/pablo-pazos-parada' },
-    { label: 'Email', href: 'mailto:pablopazosp3@gmail.com' },
-  ],
+    'Engineer from Galicia, Spain, chasing the 0→1. Writing and projects on AI agents: harnesses, sandboxes, durable state.',
+  socials: [
+    { label: 'GitHub', icon: 'github', href: 'https://github.com/ppazosp' },
+    { label: 'X', icon: 'x', href: 'https://x.com/ppazosp' },
+    { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/pablo-pazos-parada' },
+  ] as const,
 };
 
-// TODO(pablo): confirm Omnia role + start date and the OSIX end date.
+// TODO(pablo): confirm Omnia role + start year and the OSIX end year.
 export const experience = [
   { org: 'Omnia', href: 'https://useomnia.com', role: 'Engineer', years: '2026 – now' },
   { org: 'OSIX Tech', href: 'https://osix.tech', role: 'CTO & co-founder', years: '2025 – 2026' },
-  { org: 'Freelance', role: 'Built a padel court booking app, 150+ users', years: '2023 – 2024' },
-  { org: 'USC', role: 'B.Sc. Computer Engineering', years: '2022 – 2026' },
 ];
 
-export async function essays() {
-  return (await getCollection('essays', (e) => !e.data.draft)).sort(
+export async function writing() {
+  return (await getCollection('writing', (e) => !e.data.draft)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
   );
 }
