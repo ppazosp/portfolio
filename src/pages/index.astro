@@ -26,7 +26,7 @@ const allProjects = await projects();
   </div>
 
   <div class="intro ship">
-    <p aria-label="Ship.">{Array(40).fill('ship').join(' ')}</p>
+    <p aria-label="Ship.">{Array.from({ length: 40 }, () => <><span class="w"><span>ship</span></span>{' '}</>)}</p>
     <span class="boat" aria-hidden="true">
       <svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 12h20l-3.5 4.5h-13z" /><path d="M12 1.5V12" /><path d="M12 2.5 19 10h-7z" /><path d="M11 4.5 6 10h5z" />
@@ -98,31 +98,65 @@ const allProjects = await projects();
   const el = document.querySelector<HTMLElement>('.age');
   if (el) el.textContent = String(age());
 
-  // The boat sails a rounded loop round the words, upright the whole way: it
-  // faces right along the top and turns to face left along the bottom.
+  // The boat sails through the words line by line, there and back, and every
+  // word it crosses turns into a wave for a moment: its wake.
   const ship = document.querySelector<HTMLElement>('.ship');
   const boat = ship?.querySelector<HTMLElement>('.boat');
   const hull = boat?.querySelector<SVGElement>('svg');
   if (ship && boat && hull && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const lap = 36000;
-    let sail: Animation | undefined, turn: Animation | undefined;
-    const draw = () => {
-      // clearance for the boat: above the top line, below the bottom line, half a boat at the sides
-      const r = 10, x0 = -15, y0 = -4, x1 = ship.clientWidth + 15, y1 = ship.clientHeight + 21;
-      boat.style.offsetPath = `path('M${x0 + r},${y0} H${x1 - r} A${r},${r} 0 0 1 ${x1},${y0 + r} V${y1 - r} ` +
-        `A${r},${r} 0 0 1 ${x1 - r},${y1} H${x0 + r} A${r},${r} 0 0 1 ${x0},${y1 - r} V${y0 + r} ` +
-        `A${r},${r} 0 0 1 ${x0 + r},${y0} Z')`;
-      const w = x1 - x0 - 2 * r, h = y1 - y0 - 2 * r, arc = (Math.PI * r) / 2, total = 2 * w + 2 * h + 4 * arc;
-      const left = (w + h + 2 * arc) / total; // where the bottom stretch starts
-      const t = sail?.currentTime ?? 0;
-      sail?.cancel(); turn?.cancel();
-      sail = boat.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: lap, iterations: Infinity });
-      turn = hull.animate(
-        [{ scale: '1 1' }, { scale: '1 1', offset: left - 0.01 }, { scale: '-1 1', offset: left + 0.01 },
-         { scale: '-1 1', offset: 0.98 }, { scale: '1 1' }],
-        { duration: lap, iterations: Infinity });
-      sail.currentTime = turn.currentTime = t;
+    const words = [...ship.querySelectorAll<HTMLElement>('.w')];
+    const speed = 70, wake = 2200; // px per second, ms a word stays water
+    const until = new Map<HTMLElement, number>();
+    let route: [number, number][] = [], lengths: number[] = [], total = 0;
+    let dist = 0, dir = 1, last = performance.now();
+
+    // one leg per line, alternating direction, along the bottom of the words
+    const layout = () => {
+      const lines = new Map<number, HTMLElement[]>();
+      for (const w of words) lines.set(w.offsetTop, [...(lines.get(w.offsetTop) ?? []), w]);
+      route = [];
+      [...lines.values()].forEach((line, i) => {
+        const y = line[0].offsetTop + line[0].offsetHeight;
+        const l = line[0].offsetLeft - 14, r = line.at(-1)!.offsetLeft + line.at(-1)!.offsetWidth + 14;
+        route.push(...((i % 2 ? [[r, y], [l, y]] : [[l, y], [r, y]]) as [number, number][]));
+      });
+      lengths = route.slice(1).map(([x, y], i) => Math.hypot(x - route[i][0], y - route[i][1]));
+      const old = total;
+      total = lengths.reduce((a, b) => a + b, 0);
+      dist = old ? (dist / old) * total : 0;
     };
-    new ResizeObserver(draw).observe(ship);
+
+    const frame = (now: number) => {
+      const dt = Math.min(50, now - last) / 1000;
+      last = now;
+      dist += dir * speed * dt;
+      if (dist >= total) { dist = total; dir = -1; }
+      if (dist <= 0) { dist = 0; dir = 1; }
+
+      let i = 0, d = dist;
+      while (i < lengths.length - 1 && d > lengths[i]) d -= lengths[i++];
+      const [x0, y0] = route[i], [x1, y1] = route[i + 1];
+      const t = lengths[i] ? d / lengths[i] : 0;
+      const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+      boat.style.transform = `translate(${x - 11}px, ${y - 26}px)`;
+      const dx = (x1 - x0) * dir;
+      if (Math.abs(dx) > 1) hull.style.scale = dx < 0 ? '-1 1' : '1 1';
+
+      for (const w of words) {
+        const onLine = Math.abs(w.offsetTop + w.offsetHeight - y) < 2;
+        if (onLine && Math.abs(w.offsetLeft + w.offsetWidth / 2 - x) < w.offsetWidth / 2 + 6) {
+          until.set(w, now + wake);
+          w.classList.add('wake');
+        } else if (w.classList.contains('wake') && now > (until.get(w) ?? 0)) {
+          w.classList.remove('wake');
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+
+    new ResizeObserver(layout).observe(ship);
+    layout();
+    boat.classList.add('afloat');
+    requestAnimationFrame(frame);
   }
 </script>
