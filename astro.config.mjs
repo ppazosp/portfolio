@@ -6,7 +6,7 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkWikilinks],
     shikiConfig: {
-      theme: 'github-light',
+      themes: { light: 'github-light', dark: 'github-dark' },
     },
   },
 });

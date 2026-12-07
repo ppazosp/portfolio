@@ -13,7 +13,21 @@
   --sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --serif: 'Geist Serif', Georgia, serif;
   --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --fg: #ededed;
+    --muted: #8a8a8a;
+    --rule: #222222;
+    --code-bg: #161616;
+  }
+  .astro-code, .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--code-bg) !important;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
