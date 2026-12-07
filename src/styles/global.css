@@ -180,6 +180,8 @@ article header p { color: var(--muted); }
 .prose .footnotes { font-size: 0.875rem; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; }
 .prose .footnotes h2 { display: none; }
 
+footer.site { display: flex; align-items: center; gap: 0.5rem; margin-top: 4rem; font-size: 0.85rem; color: var(--muted); }
+footer.site .flag { width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); }
 footer.end { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.95rem; }
 
 /* jumping to a section glides, and leaves a little room above the heading */
