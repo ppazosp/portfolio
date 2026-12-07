@@ -125,7 +125,7 @@ h1 { font-family: var(--serif); color: var(--fg); font-size: 2.25rem; font-weigh
 
 /* intro */
 .intro p { margin: 0 0 1.1rem; }
-.intro .boat { width: 1.2em; height: 0.9em; margin-left: 0.25em; vertical-align: -0.1em; color: var(--fg); }
+.intro .boat { width: 1.1em; height: 1.1em; margin-left: 0.15em; vertical-align: -0.2em; }
 .intro p:last-child { margin-bottom: 0; }
 
 /* sections */
@@ -135,7 +135,7 @@ section > h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 0
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { display: flex; align-items: center; gap: 1.5rem; padding: 0.45rem 0; }
 .rows .main { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rows .logo { width: 20px; height: 20px; border-radius: 5px; vertical-align: -0.25em; margin-right: 0.55rem; }
+.rows .logo { width: 20px; height: 20px; border-radius: 5px; vertical-align: -0.25em; margin-right: 0.55rem; outline: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); outline-offset: -1px; }
 .rows .sep { margin: 0 0.15rem; opacity: 0.7; }
 .work > li { display: block; padding: 0.45rem 0 0.6rem; }
 .work .org { display: flex; align-items: center; gap: 1.5rem; }
