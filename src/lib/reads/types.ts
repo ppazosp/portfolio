@@ -1,6 +1,6 @@
 export interface Read {
   id: string;
-  kind: 'book' | 'paper' | 'page' | 'film' | 'video' | 'audio';
+  kind: 'book' | 'paper' | 'page' | 'film' | 'video' | 'audio' | 'laptop';
   title: string;
   subtitle?: string;
   by: string;

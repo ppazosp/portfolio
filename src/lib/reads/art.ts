@@ -74,19 +74,6 @@ export const paperPage = (r: Read, roll: () => number, wear: number): Draw => (g
   g.globalCompositeOperation = 'source-over';
 };
 
-/** A line I like, set to stand on the shelf: white on nothing, so the shelf can colour it. Returns its size in units. */
-export function saying(text: string, from: string) {
-  const px = 260, size = 0.335 * px, small = 0.13 * px, g = document.createElement('canvas').getContext('2d')!, face = `400 ${size}px ${SERIF}`, set = `\u201c${text}\u201d`;
-  g.font = face; let max = 4 * px; const n = wrap(g, set, max).length;
-  while (max > px && wrap(g, set, max - 6).length === n) max -= 6; // as narrow as it goes without another line, so the lines come out even
-  const lines = wrap(g, set, max), wide = Math.max(...lines.map((l) => g.measureText(l).width)) + 8, lead = size * 1.06, drop = size * 0.26, h = small * 2.1 + lines.length * lead + drop;
-  const map = paint(wide / px, h / px, (c, _, tall) => {
-    c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.globalAlpha = 0.62; c.font = `400 ${small}px ${SANS}`; c.fillText(from, 4, small, wide - 8); c.globalAlpha = 1; c.font = face;
-    lines.forEach((l, i) => c.fillText(l, 4, tall - drop - (lines.length - 1 - i) * lead));
-  }, px);
-  return { map, w: wide / px, h: h / px };
-}
-
 /** Insert for a software case (pages) or a jewel case (audio). */
 export const insert = (r: Read, img: HTMLImageElement | null, icon: HTMLImageElement | null): Draw => (g, w, h) => {
   const f = g.createLinearGradient(0, 0, w, h); f.addColorStop(0, '#eceef1'); f.addColorStop(0.55, '#dfe2e6'); f.addColorStop(1, '#c9cdd3');
@@ -135,12 +122,4 @@ export const crack = (roll: () => number): Draw => (g, w) => {
   g.lineJoin = 'round';
   const run = (x: number, y: number, a: number, long: number, width: number) => { for (let i = 0; i < long; i++) { const nx = x + Math.cos(a) * w * 0.04, ny = y + Math.sin(a) * w * 0.04; g.strokeStyle = `rgb(255 255 255 / ${0.85 * (1 - i / long)})`; g.lineWidth = width * (1 - (i / long) * 0.7); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); g.strokeStyle = `rgb(20 24 30 / ${0.35 * (1 - i / long)})`; g.lineWidth = width * 0.4; g.beginPath(); g.moveTo(x + 1.5, y + 1.5); g.lineTo(nx + 1.5, ny + 1.5); g.stroke(); x = nx; y = ny; a += (roll() - 0.5) * 0.7; if (long > 9 && roll() < 0.16) run(x, y, a + (roll() < 0.5 ? 1 : -1), long * 0.4, width * 0.7); } };
   run(w * 0.98, w * 0.1, 2.75, 17, 2.4); run(w * 0.98, w * 0.1, 2.1, 11, 1.8);
-};
-
-/** A four-pointed glint. */
-export const star: Draw = (g, w) => {
-  const c = w / 2, glow = g.createRadialGradient(c, c, 0, c, c, c * 0.5); glow.addColorStop(0, 'rgb(255 255 255 / .9)'); glow.addColorStop(1, 'rgb(255 255 255 / 0)');
-  g.fillStyle = glow; g.fillRect(0, 0, w, w); g.fillStyle = '#fff'; g.beginPath();
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.lineTo(c + Math.cos(a) * c, c + Math.sin(a) * c); g.lineTo(c + Math.cos(a + Math.PI / 4) * c * 0.07, c + Math.sin(a + Math.PI / 4) * c * 0.07); }
-  g.fill();
 };

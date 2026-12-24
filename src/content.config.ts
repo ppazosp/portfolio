@@ -24,11 +24,11 @@ const schema = z
   }));
 
 // Things on the shelf. `kind` picks the object it becomes: a book, a paper in a
-// clear report cover, a web page in a plastic software case, a video on VHS or
-// audio on CD. Art comes from public/reads/<id>.(webp|jpg) and
+// clear report cover, a web page in a plastic software case, a film on DVD, a
+// video on VHS, audio on CD or a laptop. Art comes from public/reads/<id>.(webp|jpg) and
 // <id>-spine.webp; whatever is missing is typeset from the title.
 const reads = z.object({
-  kind: z.enum(['book', 'paper', 'page', 'film', 'video', 'audio']),
+  kind: z.enum(['book', 'paper', 'page', 'film', 'video', 'audio', 'laptop']),
   title: z.string(),
   subtitle: z.string().optional(),
   by: z.string(),
@@ -36,7 +36,7 @@ const reads = z.object({
   order: z.number(),
   url: z.string().url().optional(),
   essay: z.string().optional(), // id of something I wrote about it
-  quote: z.string().optional(), // a line I like; it stands on the shelf beside its book
+  quote: z.string().optional(), // a line I like from it, shown under my note
   binding: z.enum(['hardcover', 'paperback']).default('paperback'),
   size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books), from the publisher or a shop
   pages: z.number().int().optional(), // books: how many leaves show, and the thickness when `size` is missing

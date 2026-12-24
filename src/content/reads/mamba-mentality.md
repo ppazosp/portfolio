@@ -4,7 +4,7 @@ title: The Mamba Mentality
 subtitle: How I play
 by: Kobe Bryant
 year: 2018
-order: 4
+order: 5
 # MCD hardcover, ISBN 9780374201234: 284 × 237 × 25 mm
 binding: hardcover
 size: [237, 284, 25]

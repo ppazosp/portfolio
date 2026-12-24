@@ -4,17 +4,18 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { crack, disc, image, insert, leaves, paint, paperPage, picture, sleeve, spineText } from './art';
+import { laptop } from './laptop';
 import { block, cover, roundSpine, solid, steps } from './solid';
 import { dice, worn, type Wear } from './wear';
 import type { Read } from './types';
 
-/** w: front width, h: height, t: spine thickness, reach: how far what is inside slides out. */
-export interface Size { w: number; h: number; t: number; reach?: number }
+/** w: front width, h: height, t: spine thickness, reach: how far what is inside slides out, drop: how far it hangs below itself once open. */
+export interface Size { w: number; h: number; t: number; reach?: number; drop?: number }
 export interface Model {
   read: Read; size: Size;
   /** How strongly the laminate throws a rainbow (0 to 1), and where the band sits. */
   holo: { value: number }; shift: { value: number };
-  /** A copy to stand on the shelf. `slide` pulls out what is inside (0 to 1). */
+  /** A copy to stand on the shelf. `slide` pulls out what is inside, or opens it (0 to 1). */
   copy(): { group: THREE.Group; slide?: (k: number) => void };
 }
 
@@ -24,6 +25,7 @@ const SIZES: Record<Exclude<Read['kind'], 'book'>, Size> = {
   film: { w: 1.35, h: 1.9, t: 0.14, reach: 0.5 }, // DVD case
   video: { w: 1.03, h: 1.87, t: 0.25, reach: 0.42 }, // VHS sleeve
   audio: { w: 1.42, h: 1.25, t: 0.1, reach: 0.62 },  // jewel case
+  laptop: { w: 3.126, h: 2.212, t: 0.155, drop: 0.95 }, // MacBook Pro, 14-inch
 };
 /** Thickness of a book from its pages: about 0.11 mm a leaf, plus 6 mm of boards on a hardback. */
 const thick = (r: Read) => ((r.pages ?? 160) / 2) * 0.11 + (r.binding === 'hardcover' ? 6 : 0.6);
@@ -77,6 +79,8 @@ export async function build(read: Read): Promise<Model> {
     const pages = block({ t: t - b * 2, h: h - 0.06, y0: 0.03, z0: -bulge - 0.03, z1: -w + 0.035, hollow: bulge * 0.8, roll, loose: 0.01 * amount });
     return make(() => [mesh(g, [side, plain]), mesh(lid, [face, rim, lining]), mesh(under, [plain, rim, lining]), mesh(pages, paper)]);
   }
+
+  if (read.kind === 'laptop') { const o = laptop(size, read.color, (m) => aged(m, [w, h], { chip: 0, scratch: 0.7, under: '#8d9096' })); return make(o.parts, o.open); }
 
   if (read.kind === 'paper') {
     const page = new THREE.MeshStandardMaterial({ map: front ? picture(front) : paint(w, h, paperPage(read, roll, amount)), color: '#ececea', roughness: 0.9, envMapIntensity: 0.5 });
