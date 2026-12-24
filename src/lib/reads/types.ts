@@ -4,7 +4,7 @@ export interface Read {
   title: string;
   subtitle?: string;
   by: string;
-  year: number;
+  year?: number;
   url?: string;
   essay?: { title: string; href: string };
   note?: string;
@@ -12,8 +12,7 @@ export interface Read {
   pages?: number;
   binding: 'hardcover' | 'paperback';
   size?: [number, number, number];
-  /** How used it looks: 0 is new, 1 is read to pieces. */
-  wear: number;
+  finish: 'matte' | 'gloss';
   color: string;
   ink: string;
   front?: string;

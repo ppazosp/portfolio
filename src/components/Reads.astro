@@ -54,7 +54,7 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
     {items.map((r) => (
       <li>
         <span class="main">{r.url ? <a class="hl" href={r.url}>{r.title}</a> : <span class="hl">{r.title}</span>} <span class="sep">~</span> {r.by}</span>
-        <span class="meta">{r.year}</span>
+        {r.year && <span class="meta">{r.year}</span>}
       </li>
     ))}
   </ul>

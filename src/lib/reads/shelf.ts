@@ -10,7 +10,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { paint } from './art';
 import { build, type Model, type Size } from './objects';
 import type { Read } from './types';
-import { brushed, dice, softShadows } from './wear';
+import { brushed, dice, softShadows } from './surface';
 
 interface Copy { m: Model; size: Size; c: number; slot: number; group: THREE.Group; slide?: (k: number) => void; ghost: THREE.Mesh; blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; turn: number; p: number; lift: number; pull: number; lag: number; layer: number }
 
@@ -72,18 +72,29 @@ export async function mount(root: HTMLElement) {
   const drop = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.4).translate(0, -0.2, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(0.04, 1, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); for (let k = 0; k <= 8; k++) f.addColorStop(k / 8, `rgb(0 0 0 / ${0.34 * (1 - k / 8) ** 2.4})`); g.fillStyle = f; g.fillRect(0, 0, w, h); }, 128) }));
   drop.position.set(0, -THICK + 0.02, 0.1); scene.add(drop);
 
-  // the room the steel reflects
   const contact = paint(1, 1, (g, w, h) => { g.filter = 'blur(14px)'; g.fillStyle = '#000'; g.fillRect(30, 30, w - 60, h - 60); }, 128);
+  /** The photo studio everything reflects: a plain grey sweep and a few feathered softboxes. */
+  function studio() {
+    const NX = 512, NY = 256, out = new Float32Array(NX * NY * 4), step_ = (a: number, b: number, x: number) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+    const box = (x: number, y: number, z: number, w: number, h: number, power: number, soft: number, tint: [number, number, number] = [1, 1, 1]) => { const n = new THREE.Vector3(x, y, z).normalize(), r = new THREE.Vector3(0, 1, 0).cross(n).normalize(); return { n, r, u: n.clone().cross(r), w: w / 2, h: h / 2, power, soft, tint }; };
+    const boxes = [
+      box(1, 0.5, -0.34, 1.5, 1.3, dark ? 2.2 : 2.9, 0.95),                       // to the right, wide and soft: what the covers and the lid face
+      box(-1, 0.2, 0.32, 0.5, 1.7, dark ? 2.6 : 2.4, 0.3, [0.94, 0.97, 1]),      // a strip to the left, for the spines
+      box(-0.55, 0.75, 1, 0.9, 0.7, dark ? 3.4 : 3.8, 0.3, [1, 0.97, 0.93]),     // the main light, behind your left shoulder
+      box(0.1, 1, 0.12, 2.4, 1, dark ? 2 : 2.4, 0.4),                            // overhead
+      box(0, 0.13, -1, 3.2, 0.12, dark ? 1.1 : 1.6, 0.12),                       // low at the back, for the steel
+    ];
+    const [low, mid_, high] = dark ? [0.02, 0.075, 0.13] : [0.42, 0.62, 0.86];
+    for (let j = 0; j < NY; j++) { const up = ((j + 0.5) / NY - 0.5) * Math.PI, y = Math.sin(up), c = Math.cos(up); for (let i = 0; i < NX; i++) {
+      const a = ((i + 0.5) / NX - 0.5) * Math.PI * 2, x = Math.cos(a) * c, z = Math.sin(a) * c, wall = y < 0 ? lerp(mid_, low, step_(0, 0.5, -y)) : lerp(mid_, high, step_(0, 0.9, y)), o = (j * NX + i) * 4; let r = wall, g = wall, b = wall;
+      for (const l of boxes) { const d = x * l.n.x + y * l.n.y + z * l.n.z; if (d < 0.05) continue; const px = Math.abs(x * l.r.x + y * l.r.y + z * l.r.z) / d, py = Math.abs(x * l.u.x + y * l.u.y + z * l.u.z) / d, k = (1 - step_(l.w * (1 - l.soft), l.w, px)) * (1 - step_(l.h * (1 - l.soft), l.h, py)) * l.power; r += k * l.tint[0]; g += k * l.tint[1]; b += k * l.tint[2]; }
+      out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 1;
+    } }
+    const t = new THREE.DataTexture(out, NX, NY, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.LinearSRGBColorSpace; t.needsUpdate = true; return t;
+  }
   function room() {
-    const [sky, light, mid, line, ground] = dark ? ['#4c5057', '#6b7077', '#26292e', '#060708', '#15171a'] : ['#e8eaec', '#eceef0', '#d2d6db', '#23262a', '#b3b8be'];
-    const wall = paint(1, 1, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); [[0, sky], [0.3, light], [0.505, mid], [0.53, line], [0.57, line], [0.61, mid], [0.7, ground], [1, light]].forEach(([k, c]) => f.addColorStop(k as number, c as string)); g.fillStyle = f; g.fillRect(0, 0, w, h); }, 256);
-    const set = new THREE.Scene(), lamp = (x: number, y: number, z: number, w: number, h: number, power: number, color = '#ffffff') => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide })); o.position.set(x, y, z); o.lookAt(0, 0, 0); set.add(o); };
-    set.add(new THREE.Mesh(new THREE.SphereGeometry(20, 48, 32), new THREE.MeshBasicMaterial({ map: wall, side: THREE.BackSide })));
-    // a four-pane window behind you, a long softbox overhead, a cool strip to each side
-    const k = dark ? 0.8 : 1; for (const [x, y] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) lamp(-7 + x * 1.35, 3.4 + y * 3, 11, 2.4, 2.7, 7 * k, '#fff3e2');
-    lamp(2, 12, 2, 15, 3, 5 * k); lamp(12, 3, 5, 1.1, 9, 6 * k, '#dbe8ff'); lamp(-13, 3, -2, 1.4, 9, 5 * k, '#dbe8ff'); lamp(6, 3, -12, 8, 1.2, 4 * k); lamp(10, 2, 12, 5, 8, dark ? 1.8 : 1, '#fff6ea');
-    const pm = new THREE.PMREMGenerator(gl); scene.environment?.dispose(); scene.environment = pm.fromScene(set, 0.012).texture; pm.dispose(); wall.dispose(); set.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); o.material.dispose(); } });
-    scene.environmentIntensity = dark ? 0.85 : 0.68; key.intensity = dark ? 3.1 : 2.3; rim.intensity = dark ? 1.5 : 0.7; fill.intensity = dark ? 0.55 : 0.75; drop.visible = !dark; (catcher.material as THREE.ShadowMaterial).opacity = dark ? 0.62 : 0.34;
+    const pm = new THREE.PMREMGenerator(gl), sky = studio(); scene.environment?.dispose(); scene.environment = pm.fromEquirectangular(sky).texture; pm.dispose(); sky.dispose();
+    scene.environmentIntensity = dark ? 0.85 : 0.68; key.intensity = dark ? 3.1 : 2.3; rim.intensity = dark ? 1.5 : 0.7; fill.intensity = dark ? 0.55 : 0.75; drop.visible = !dark; (catcher.material as THREE.ShadowMaterial).opacity = dark ? 0.55 : 0.26;
   }
 
   // ---- layout --------------------------------------------------------------
@@ -138,10 +149,9 @@ export async function mount(root: HTMLElement) {
 
   const q = new THREE.Quaternion(), q1 = new THREE.Quaternion(), UP = THREE.Object3D.DEFAULT_UP, ACROSS = new THREE.Vector3(1, 0, 0), ALONG = new THREE.Vector3(0, 0, 1), a0 = new THREE.Vector3(), a1 = new THREE.Vector3(), mid = new THREE.Vector3();
   function pose() {
-    scene.environmentRotation.y = s * 0.07; run.value = s;
+    run.value = s;
     const places = new Map(copies.map((c) => [c, at(c)])), out = copies.filter((c) => c.p > 0);
     const tilt = Math.atan(RISE);
-    for (const m of models) { m.holo.value = 0.03; m.shift.value = s * 0.09; }
     // neighbours make room for whatever is out, and close up on the gap it leaves
     const parted = (c: Copy) => { let x = 0; for (const o of out) if (o !== c) { const f = air(o.size), k = smooth(0, 0.6, o.p); x += places.get(c)! < places.get(o)! ? Math.min(1.2, f.left / unit - 0.35 + o.slot / 2 + gap) * k : Math.max(-1.6, f.right / unit + 0.35 - o.slot / 2 - gap) * k; } return x; };
     for (const c of copies) {
@@ -157,7 +167,6 @@ export async function mount(root: HTMLElement) {
       c.group.quaternion.copy(q); c.group.position.copy(a0).sub(mid.set(0, h / 2, -w / 2).applyQuaternion(q));
       const away = smooth(0.05, 0.5, c.p); c.slide?.(c.size.drop ? ease(0.5, 1, c.p) : smooth(0.72, 1, c.p));
       c.blob.position.set(c.group.position.x, c.blob.position.y, c.group.position.z); c.blob.rotation.y = yaw; c.blob.material.opacity = (dark ? 0.75 : 0.5) * (1 - away); c.blob.visible = away < 1;
-      if (f) { c.m.holo.value = lerp(0.03, 0.05, go); c.m.shift.value = s * 0.09 * (1 - go) + (ptr.x * 0.5 + ptr.y * 0.15 + spin * 0.4 + go * 0.6) * go; }
     }
   }
 
@@ -166,7 +175,7 @@ export async function mount(root: HTMLElement) {
   function show(c: Copy | null) {
     note.classList.toggle('on', !!c); under.classList.toggle('on', !!c); stage.classList.toggle('held', !!c); if (!c) return;
     const r = c.m.read, set = (k: string, t = '') => { note.querySelector(k)!.textContent = t; };
-    set('h3', r.title); set('.sub', r.subtitle); set('.by', `${r.by}, ${r.year}`); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.words', r.note);
+    set('h3', r.title); set('.sub', r.subtitle); set('.by', [r.by, r.year].filter(Boolean).join(', ')); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.words', r.note);
     const links = note.querySelector('.links')!; links.replaceChildren();
     const link = (text: string, href: string) => { const a = document.createElement('a'); a.className = 'hl'; a.href = href; a.textContent = text; links.append(a); };
     if (r.url) link({ book: 'See the book', paper: 'Read the paper', page: 'Open the page', film: 'Watch it', video: 'Watch it', audio: 'Listen to it', laptop: 'See it' }[r.kind], r.url);

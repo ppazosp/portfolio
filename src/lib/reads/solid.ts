@@ -1,5 +1,5 @@
-// Shapes that have been handled: covers with soft, bumped corners and a curl,
-// spines pushed in at the head, page blocks that no longer sit flush.
+// The parts of a book: covers with rolled edges and a hinge, a rounded spine,
+// and a block of leaves.
 import * as THREE from 'three';
 
 type P3 = [number, number, number];
@@ -23,14 +23,15 @@ const crowd = (len: number, b: number, n: number) => [0, b * 0.15, b * 0.5, b, .
 
 /**
  * A cover: hinge at z0, running back to z0 - w. Its outside faces +x (dir 1)
- * or -x (dir -1). `corner` is how round the fore-edge corners have worn, and
- * `bend` pushes the surface outwards. Materials: 0 outside, 1 edges, 2 inside.
+ * or -x (dir -1). `corner` is the radius of the fore-edge corners, and `bend`
+ * pushes the surface outwards; there is detail to bend near the hinge. Materials: 0 outside, 1 edges, 2 inside.
  */
 export function cover(o: { x: number; dir: 1 | -1; z0: number; w: number; h: number; thick: number; corner: [number, number]; bend?: (u: number, v: number) => number }) {
-  const { x, dir, z0, w, h, thick, corner, bend = () => 0 } = o, b = Math.min(0.012, thick * 0.5), us = crowd(w, b, 14), vs = crowd(h, b, 18);
+  const { x, dir, z0, w, h, thick, corner, bend = () => 0 } = o, b = Math.min(0.012, thick * 0.5), us = [...crowd(w, b, 14), ...steps(0.02, 0.12, 28)].sort((p, q) => p - q), vs = crowd(h, b, 18);
   // square corner to round corner, without tearing the grid
   const round = (u: number, v: number): [number, number] => { for (const [r, low] of [[corner[0], true], [corner[1], false]] as const) { const p = r - (w - u), q = r - (low ? v : h - v); if (p > 0 && q > 0) { const k = Math.max(p, q) / Math.hypot(p, q); u = w - r + p * k; v = low ? r - q * k : h - r + q * k; return [u, v]; } } return [u, v]; };
-  const roll = (u: number, v: number) => { const d = Math.min(v, h - v, w - u); return d < b ? b - Math.sqrt(b * b - (b - d) ** 2) : 0; };
+  // a board's edge rolls over; card is too thin for that to show
+  const roll = (u: number, v: number) => { const d = Math.min(v, h - v, w - u); return thick > 0.01 && d < b ? b - Math.sqrt(b * b - (b - d) ** 2) : 0; };
   const put = (u: number, v: number, depth: number): P3 => { const [a, c] = round(u, v); return [x + dir * (bend(a, c) - depth), c, z0 - a]; };
   const rim: [number, number][] = [...us.map((u) => [u, 0] as [number, number]), ...vs.slice(1).map((v) => [w, v] as [number, number]), ...us.slice(0, -1).reverse().map((u) => [u, h] as [number, number])];
   return solid([
@@ -40,7 +41,7 @@ export function cover(o: { x: number; dir: 1 | -1; z0: number; w: number; h: num
   ]);
 }
 
-/** The leaves between the covers; every few of them sit a little proud of the rest. */
+/** The leaves between the covers; no two of them end in quite the same place. */
 export function block(o: { t: number; h: number; z0: number; z1: number; y0: number; hollow: number; roll: () => number; loose: number }) {
   const { t, h, z0, z1, y0, hollow, roll, loose } = o, N = 30, off = steps(0, 1, N).map(() => (roll() - 0.5) * loose), off2 = off.map(() => (roll() - 0.5) * loose * 0.5), us = steps(0, 1, N);
   const at = (k: number) => Math.round(k * N), wave = (v: number) => Math.sin(v * 9 + off[3] * 900) * loose * 0.35, fore = (k: number) => z1 + hollow * Math.sin(k * Math.PI) + off[at(k)];
@@ -51,7 +52,7 @@ export function block(o: { t: number; h: number; z0: number; z1: number; y0: num
   ]);
 }
 
-/** Hardback spine: a shallow arc, crushed a little at head and tail. */
+/** Hardback spine: a shallow arc, a little softer at head and tail. */
 export function roundSpine(t: number, h: number, thick: number, crush: number, roll: () => number) {
   const bulge = t * 0.2, us = steps(0, 1, 16), vs = crowd(h, 0.02, 14), a = roll() * 6, b = roll() * 6;
   const at = (k: number, v: number, inset: number): P3 => {

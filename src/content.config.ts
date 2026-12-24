@@ -32,7 +32,7 @@ const reads = z.object({
   title: z.string(),
   subtitle: z.string().optional(),
   by: z.string(),
-  year: z.number(),
+  year: z.number().optional(),
   order: z.number(),
   url: z.string().url().optional(),
   essay: z.string().optional(), // id of something I wrote about it
@@ -40,7 +40,7 @@ const reads = z.object({
   binding: z.enum(['hardcover', 'paperback']).default('paperback'),
   size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books), from the publisher or a shop
   pages: z.number().int().optional(), // books: how many leaves show, and the thickness when `size` is missing
-  wear: z.number().min(0).max(1).default(0.7), // how used it looks: 0 is new, 1 is read to pieces
+  finish: z.enum(['matte', 'gloss']).default('matte'), // the laminate on a cover
   color: z.string(),
   ink: z.string().default('#ffffff'),
   draft: z.boolean().default(false), // drafts show in `pnpm dev` only

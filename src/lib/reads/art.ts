@@ -58,20 +58,14 @@ export const spineText = (r: Read, bg: string, ink: string, icon?: HTMLImageElem
 };
 
 /** First page of a paper. */
-export const paperPage = (r: Read, roll: () => number, wear: number): Draw => (g, w, h) => {
+export const paperPage = (r: Read): Draw => (g, w, h) => {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
   const m = w * 0.13; g.fillStyle = '#111';
   let y = set(g, r.title, m, h * 0.1, w - m * 2, h * 0.24, w * 0.085, `400 $ ${SERIF}`, 1.12) + h * 0.02;
-  g.fillStyle = '#555'; y = set(g, r.by, m, y, w - m * 2, h * 0.08, w * 0.036, `400 $ ${SANS}`, 1.4); y = set(g, String(r.year), m, y, w, h * 0.04, w * 0.036, `400 $ ${SANS}`, 1.4) + h * 0.03;
+  g.fillStyle = '#555'; y = set(g, r.by, m, y, w - m * 2, h * 0.08, w * 0.036, `400 $ ${SANS}`, 1.4); y = set(g, String(r.year ?? ''), m, y, w, h * 0.04, w * 0.036, `400 $ ${SANS}`, 1.4) + h * 0.03;
   // greeked body: two columns of grey lines
   g.fillStyle = '#d9d9dc'; const cw = (w - m * 2 - w * 0.05) / 2;
   for (const c of [0, 1]) for (let i = 0, yy = y; yy < h * 0.9; i++, yy += h * 0.0125) g.fillRect(m + c * (cw + w * 0.05), yy, cw * ((i + c * 3) % 9 === 8 ? 0.55 : 1), h * 0.0055);
-  // read with a marker and a pen in hand, and a coffee
-  g.globalCompositeOperation = 'multiply'; g.lineCap = 'round';
-  for (let i = 0, n = Math.round(wear * 5); i < n; i++) { const c = roll() < 0.5 ? 0 : 1, yy = y + (h * 0.9 - y) * roll() * 0.9, x = m + c * (cw + w * 0.05); g.strokeStyle = 'rgb(240 255 60 / .85)'; g.lineWidth = h * 0.011; for (let k = 0; k <= roll() * 2.6; k++) { g.beginPath(); g.moveTo(x + cw * roll() * 0.12, yy + k * h * 0.0125); g.lineTo(x + cw * (0.75 + roll() * 0.25), yy + k * h * 0.0125 + (roll() - 0.5) * 4); g.stroke(); } }
-  g.strokeStyle = '#2f49c9'; g.lineWidth = w * 0.0035; for (let i = 0; i < wear * 3; i++) { const yy = y + (h * 0.8 - y) * roll(), x = w * (roll() < 0.5 ? 0.095 : 0.905), d = h * (0.03 + roll() * 0.05); g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x - 7, yy + d * 0.3, x + 6, yy + d * 0.7, x - 1, yy + d); g.stroke(); }
-  const cx = w * 0.74, cy = h * 0.83, r0 = w * 0.17, off = roll() * 6; for (let i = 0; i < 260; i++) { const a = off + i / 260 * 5.7; g.strokeStyle = `rgb(125 78 32 / ${wear * (0.1 + 0.16 * Math.sin(a * 2.3 + off) ** 2)})`; g.lineWidth = w * (0.006 + 0.006 * Math.sin(a * 1.7) ** 2); g.beginPath(); g.arc(cx, cy, r0 + Math.sin(a * 3) * 1.5, a, a + 0.05); g.stroke(); }
-  g.globalCompositeOperation = 'source-over';
 };
 
 /** Insert for a software case (pages) or a jewel case (audio). */
@@ -99,27 +93,16 @@ export const sleeve = (r: Read, img: HTMLImageElement | null): Draw => (g, w, h)
   g.fillStyle = '#ffffff'; g.font = `800 ${w * 0.1}px ${SANS}`; g.textBaseline = 'alphabetic'; g.textAlign = 'right'; g.fillText('VHS', w - m, h - m);
 };
 
-/** The rainbow on the back of a disc. */
+/** The playing side of a disc: silver, with the thin fans of colour it throws. */
 export const disc: Draw = (g, w) => {
-  const c = w / 2, sweep = g.createConicGradient(0.6, c, c);
-  ['#eef0f3', '#a9f5ff', '#b7a4ff', '#ffb0e0', '#fff3b0', '#c9ffd9', '#eef0f3', '#c4c8ce', '#a9f5ff', '#ffb0e0', '#fff3b0', '#eef0f3', '#aeb3ba', '#eef0f3'].forEach((k, i, a) => sweep.addColorStop(i / (a.length - 1), k));
-  g.fillStyle = sweep; g.beginPath(); g.arc(c, c, c, 0, 7); g.arc(c, c, c * 0.13, 0, 7, true); g.fill();
-  g.strokeStyle = 'rgb(255 255 255 / .5)'; g.lineWidth = w * 0.012; g.beginPath(); g.arc(c, c, c * 0.34, 0, 7); g.stroke();
+  const c = w / 2, sweep = g.createConicGradient(0.6, c, c), fan = ['#c3c6ca', '#c9c3dd', '#bcd0e2', '#c4dcc9', '#e4dfc0', '#e2c8bd', '#c3c6ca'];
+  for (const at of [0.08, 0.58]) fan.forEach((k, i) => sweep.addColorStop(at + i * 0.022, k)); for (const [at, k] of [[0, '#aeb2b7'], [0.38, '#e6e8ea'], [0.5, '#a9adb2'], [0.86, '#eceef0'], [1, '#aeb2b7']] as const) sweep.addColorStop(at, k);
+  g.fillStyle = sweep; g.beginPath(); g.arc(c, c, c, 0, Math.PI * 2); g.moveTo(c * 1.13, c); g.arc(c, c, c * 0.13, 0, Math.PI * 2, true); g.fill();
+  g.strokeStyle = 'rgb(255 255 255 / .5)'; g.lineWidth = w * 0.006; g.beginPath(); g.arc(c, c, c * 0.34, 0, 7); g.stroke();
 };
 
-/** The edge of a stack of pages, browned at the outside and grubby where thumbs go. */
+/** The edge of a stack of pages: one line per leaf, so it is as many sheets as the book has. */
 export const leaves = (roll: () => number, count: number): Draw => (g, w, h) => {
-  g.fillStyle = '#e9e0cb'; g.fillRect(0, 0, w, h);
-  // one light line per leaf, so the stack is as many sheets as the book has
-  for (let i = 0, step = w / count; i < count; i++) { g.fillStyle = `rgb(255 251 238 / ${0.25 + roll() * 0.5})`; g.fillRect(i * step, 0, step * 0.55, h); g.fillStyle = `rgb(84 64 36 / ${0.18 + roll() ** 3 * 0.55})`; g.fillRect((i + 0.66) * step, 0, step * 0.34, h); }
-  const tan = g.createLinearGradient(0, 0, 0, h); tan.addColorStop(0, 'rgb(120 82 36 / .4)'); tan.addColorStop(0.12, 'rgb(120 82 36 / .08)'); tan.addColorStop(0.88, 'rgb(120 82 36 / .08)'); tan.addColorStop(1, 'rgb(90 62 30 / .42)'); g.fillStyle = tan; g.fillRect(0, 0, w, h);
-  g.save(); g.scale(w, w); const thumb = g.createRadialGradient(0.5, (h / w) * 0.45, 0, 0.5, (h / w) * 0.45, (h / w) * 0.25); thumb.addColorStop(0, 'rgb(70 58 44 / .32)'); thumb.addColorStop(1, 'rgb(70 58 44 / 0)'); g.fillStyle = thumb; g.fillRect(0, 0, 1, h / w); g.restore();
-  for (let i = 0; i < 26; i++) { g.fillStyle = `rgb(130 80 30 / ${0.1 + roll() * 0.25})`; g.beginPath(); g.arc(roll() * w, roll() * h, 0.6 + roll() * 2.2, 0, 7); g.fill(); }
-};
-
-/** A crack running in from the corner of a jewel case. */
-export const crack = (roll: () => number): Draw => (g, w) => {
-  g.lineJoin = 'round';
-  const run = (x: number, y: number, a: number, long: number, width: number) => { for (let i = 0; i < long; i++) { const nx = x + Math.cos(a) * w * 0.04, ny = y + Math.sin(a) * w * 0.04; g.strokeStyle = `rgb(255 255 255 / ${0.85 * (1 - i / long)})`; g.lineWidth = width * (1 - (i / long) * 0.7); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); g.strokeStyle = `rgb(20 24 30 / ${0.35 * (1 - i / long)})`; g.lineWidth = width * 0.4; g.beginPath(); g.moveTo(x + 1.5, y + 1.5); g.lineTo(nx + 1.5, ny + 1.5); g.stroke(); x = nx; y = ny; a += (roll() - 0.5) * 0.7; if (long > 9 && roll() < 0.16) run(x, y, a + (roll() < 0.5 ? 1 : -1), long * 0.4, width * 0.7); } };
-  run(w * 0.98, w * 0.1, 2.75, 17, 2.4); run(w * 0.98, w * 0.1, 2.1, 11, 1.8);
+  g.fillStyle = '#ece5d6'; g.fillRect(0, 0, w, h); const step = w / count;
+  for (let i = 0; i < count; i++) { g.fillStyle = `rgb(255 253 246 / ${0.2 + roll() * 0.4})`; g.fillRect(i * step, 0, step * 0.6, h); g.fillStyle = `rgb(96 82 60 / ${0.12 + roll() ** 2 * 0.26})`; g.fillRect((i + 0.7) * step, 0, step * 0.3, h); }
 };
