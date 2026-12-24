@@ -16,7 +16,7 @@ const schema = z
     // projects only: where the home list links, a one-liner and its logo (public/logos/<name>.png)
     url: z.string().url().optional(),
     tagline: z.string().optional(),
-    logo: z.enum(['gitisle', 'agrex']).optional(),
+    logo: z.enum(['gitisle']).optional(),
   })
   .transform(({ date, published, created, ...rest }) => ({
     ...rest,
