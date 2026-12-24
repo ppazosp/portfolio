@@ -90,8 +90,12 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
   .shelf-column { position: absolute; inset: 0; width: 600px; margin: 0 auto; pointer-events: none; }
   .shelf-items { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); list-style: none; }
 
-  .shelf-note { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
-  .shelf-note.on { opacity: 1; visibility: visible; transition: opacity 320ms ease 760ms; }
+  /* the words wait for the item to arrive, then rise in one after another; they leave together, in the 200ms that shelf.ts waits */
+  .shelf-note { --wait: 560ms; visibility: hidden; transition: visibility 0s 200ms; }
+  .shelf-note.on { visibility: visible; transition: none; }
+  .shelf-note p { opacity: 0; translate: 0 0.75rem; transition: opacity 180ms ease, translate 200ms ease-in; }
+  .shelf-note.on p { opacity: 1; translate: none; transition: opacity 520ms ease var(--wait), translate 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait); }
+  .shelf-note.on .quote ~ p { transition-delay: calc(var(--wait) + 140ms); }
   .shelf-note h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .shelf-note p { margin: 0.5rem 0 0; line-height: 1.5; }
   .shelf-note p:empty { display: none; }
@@ -111,11 +115,9 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
     .shelf canvas { top: -4rem; height: calc(100% + 6rem); }
     .shelf-column { display: none; }
     /* the note opens under the shelf */
-    .shelf-under { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .shelf-under.on { grid-template-rows: 1fr; }
-    .shelf-under .shelf-note { min-height: 0; overflow: hidden; }
-    .shelf-under .shelf-note.on { transition-delay: 160ms; }
+    .shelf-under { height: 0; overflow: hidden; transition: height 600ms cubic-bezier(0.45, 0, 0.2, 1); }
+    .shelf-note { --wait: 240ms; }
     .shelf-under .shelf-note .quote { padding-top: 1.5rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .shelf-line { animation: none; } .shelf canvas, .shelf-note, .shelf-note.on, .shelf-under { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .shelf-line { animation: none; } .shelf canvas, .shelf-under { transition: none; } .shelf-note :is(p, .quote) { translate: none; } }
 </style>

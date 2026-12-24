@@ -173,8 +173,18 @@ export async function mount(root: HTMLElement) {
 
   // ---- taking and putting back ---------------------------------------------
 
+  // words leave before others come: the old ones fade, and only then is the note written again. The last call wins
+  const LEAVE = 200; let gone = 0, writing = 0; // when the old words are out of sight, and the timer for the new ones
   function show(c: Copy | null) {
-    note.classList.toggle('on', !!c); under.classList.toggle('on', !!c); stage.classList.toggle('held', !!c); if (!c) return;
+    clearTimeout(writing); stage.classList.toggle('held', !!c);
+    if (note.classList.contains('on')) { note.classList.remove('on'); gone = performance.now() + LEAVE; }
+    if (!c) { under.style.height = ''; return; }
+    const wait = gone - performance.now(); if (wait > 0) writing = window.setTimeout(write, wait, c); else write(c);
+  }
+  /** On a phone the note opens under the shelf, and the page makes room for exactly its height. */
+  const fit = () => { if (narrow) under.style.height = `${note.offsetHeight}px`; };
+  new ResizeObserver(() => { if (note.classList.contains('on')) fit(); }).observe(note);
+  function write(c: Copy) {
     const r = c.m.read, set = (k: string, t = '') => { note.querySelector(k)!.textContent = t; };
     set('h3', `${r.title}, ${r.by}`); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.quote-by', r.quoteBy); set('.words', r.note);
     const links = note.querySelector('.links')!; links.replaceChildren();
@@ -182,6 +192,8 @@ export async function mount(root: HTMLElement) {
     if (r.url) link({ book: 'See the book', paper: 'Read the paper', page: 'Open the page', film: 'Watch it', video: 'Watch it', audio: 'Listen to it', laptop: 'See it' }[r.kind], r.url);
     if (r.essay) link(`I wrote about it: ${r.essay.title}`, r.essay.href);
     if (!narrow) { const f = air(c.size); note.style.left = `${300 + f.left + f.px + 44}px`; note.style.width = `${f.right - f.left - f.px - 44}px`; }
+    void note.offsetHeight; // lines that were empty need a starting point to fade from
+    note.classList.add('on'); fit();
   }
   function pick(c: Copy) {
     if (open === c) return put();
