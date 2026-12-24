@@ -74,6 +74,19 @@ export const paperPage = (r: Read, roll: () => number, wear: number): Draw => (g
   g.globalCompositeOperation = 'source-over';
 };
 
+/** A line I like, set to stand on the shelf: white on nothing, so the shelf can colour it. Returns its size in units. */
+export function saying(text: string, from: string) {
+  const px = 260, size = 0.335 * px, small = 0.13 * px, g = document.createElement('canvas').getContext('2d')!, face = `400 ${size}px ${SERIF}`, set = `\u201c${text}\u201d`;
+  g.font = face; let max = 4 * px; const n = wrap(g, set, max).length;
+  while (max > px && wrap(g, set, max - 6).length === n) max -= 6; // as narrow as it goes without another line, so the lines come out even
+  const lines = wrap(g, set, max), wide = Math.max(...lines.map((l) => g.measureText(l).width)) + 8, lead = size * 1.06, drop = size * 0.26, h = small * 2.1 + lines.length * lead + drop;
+  const map = paint(wide / px, h / px, (c, _, tall) => {
+    c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.globalAlpha = 0.62; c.font = `400 ${small}px ${SANS}`; c.fillText(from, 4, small, wide - 8); c.globalAlpha = 1; c.font = face;
+    lines.forEach((l, i) => c.fillText(l, 4, tall - drop - (lines.length - 1 - i) * lead));
+  }, px);
+  return { map, w: wide / px, h: h / px };
+}
+
 /** Insert for a software case (pages) or a jewel case (audio). */
 export const insert = (r: Read, img: HTMLImageElement | null, icon: HTMLImageElement | null): Draw => (g, w, h) => {
   const f = g.createLinearGradient(0, 0, w, h); f.addColorStop(0, '#eceef1'); f.addColorStop(0.55, '#dfe2e6'); f.addColorStop(1, '#c9cdd3');
@@ -108,9 +121,10 @@ export const disc: Draw = (g, w) => {
 };
 
 /** The edge of a stack of pages, browned at the outside and grubby where thumbs go. */
-export const leaves = (roll: () => number): Draw => (g, w, h) => {
+export const leaves = (roll: () => number, count: number): Draw => (g, w, h) => {
   g.fillStyle = '#e9e0cb'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x++) { const dark = roll() ** 2; g.fillStyle = dark > 0.6 ? `rgb(92 70 40 / ${0.25 + dark * 0.3})` : `rgb(${roll() < 0.5 ? '255 252 240' : '120 98 64'} / ${0.12 + roll() * 0.22})`; g.fillRect(x, 0, 1, h); }
+  // one light line per leaf, so the stack is as many sheets as the book has
+  for (let i = 0, step = w / count; i < count; i++) { g.fillStyle = `rgb(255 251 238 / ${0.25 + roll() * 0.5})`; g.fillRect(i * step, 0, step * 0.55, h); g.fillStyle = `rgb(84 64 36 / ${0.18 + roll() ** 3 * 0.55})`; g.fillRect((i + 0.66) * step, 0, step * 0.34, h); }
   const tan = g.createLinearGradient(0, 0, 0, h); tan.addColorStop(0, 'rgb(120 82 36 / .4)'); tan.addColorStop(0.12, 'rgb(120 82 36 / .08)'); tan.addColorStop(0.88, 'rgb(120 82 36 / .08)'); tan.addColorStop(1, 'rgb(90 62 30 / .42)'); g.fillStyle = tan; g.fillRect(0, 0, w, h);
   g.save(); g.scale(w, w); const thumb = g.createRadialGradient(0.5, (h / w) * 0.45, 0, 0.5, (h / w) * 0.45, (h / w) * 0.25); thumb.addColorStop(0, 'rgb(70 58 44 / .32)'); thumb.addColorStop(1, 'rgb(70 58 44 / 0)'); g.fillStyle = thumb; g.fillRect(0, 0, 1, h / w); g.restore();
   for (let i = 0; i < 26; i++) { g.fillStyle = `rgb(130 80 30 / ${0.1 + roll() * 0.25})`; g.beginPath(); g.arc(roll() * w, roll() * h, 0.6 + roll() * 2.2, 0, 7); g.fill(); }

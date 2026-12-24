@@ -1,6 +1,6 @@
 export interface Read {
   id: string;
-  kind: 'book' | 'paper' | 'page' | 'video' | 'audio';
+  kind: 'book' | 'paper' | 'page' | 'film' | 'video' | 'audio';
   title: string;
   subtitle?: string;
   by: string;
@@ -8,6 +8,8 @@ export interface Read {
   url?: string;
   essay?: { title: string; href: string };
   note?: string;
+  quote?: string;
+  pages?: number;
   binding: 'hardcover' | 'paperback';
   size?: [number, number, number];
   /** How used it looks: 0 is new, 1 is read to pieces. */

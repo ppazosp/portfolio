@@ -5,9 +5,10 @@ subtitle: How I play
 by: Kobe Bryant
 year: 2018
 order: 4
-# MCD hardcover, ISBN 9780374201234: 9.2 × 11.1 × 0.9 in
+# MCD hardcover, ISBN 9780374201234: 284 × 237 × 25 mm
 binding: hardcover
-size: [234, 282, 24]
+size: [237, 284, 25]
+pages: 208
 color: '#0b0b0b'
 ink: '#fdb927'
 ---

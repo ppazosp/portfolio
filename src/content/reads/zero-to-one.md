@@ -8,6 +8,7 @@ order: 1
 # Crown Business hardcover, ISBN 9780804139298: 8.5 × 5.7 × 0.9 in
 binding: hardcover
 size: [145, 216, 23]
+pages: 224
 color: '#5e92ba'
 ink: '#0b0b0b'
 essay: pursue-the-1

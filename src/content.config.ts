@@ -28,7 +28,7 @@ const schema = z
 // audio on CD. Art comes from public/reads/<id>.(webp|jpg) and
 // <id>-spine.webp; whatever is missing is typeset from the title.
 const reads = z.object({
-  kind: z.enum(['book', 'paper', 'page', 'video', 'audio']),
+  kind: z.enum(['book', 'paper', 'page', 'film', 'video', 'audio']),
   title: z.string(),
   subtitle: z.string().optional(),
   by: z.string(),
@@ -36,8 +36,10 @@ const reads = z.object({
   order: z.number(),
   url: z.string().url().optional(),
   essay: z.string().optional(), // id of something I wrote about it
+  quote: z.string().optional(), // a line I like; it stands on the shelf beside its book
   binding: z.enum(['hardcover', 'paperback']).default('paperback'),
-  size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books)
+  size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books), from the publisher or a shop
+  pages: z.number().int().optional(), // books: how many leaves show, and the thickness when `size` is missing
   wear: z.number().min(0).max(1).default(0.7), // how used it looks: 0 is new, 1 is read to pieces
   color: z.string(),
   ink: z.string().default('#ffffff'),

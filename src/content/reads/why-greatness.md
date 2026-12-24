@@ -8,6 +8,8 @@ order: 3
 # Springer softcover, ISBN 9783319155234: 155 × 235 × 9 mm
 binding: paperback
 size: [155, 235, 9]
+pages: 150
+quote: Great invention is defined by the realization that the prerequisites are in place
 color: '#c7d8e2'
 ink: '#6a4494'
 ---
