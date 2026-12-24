@@ -46,8 +46,8 @@ const allProjects = await projects();
           <li>
             <div class="org">
               <span class="main">
-                <Logo name={w.logo} />
-                <a class="hl" href={w.href}>{w.org}</a>
+                {/* no space after the logo: it would push the first line right of the wrapped ones */}
+                <Logo name={w.logo} /><a class="hl" href={w.href}>{w.org}</a>
               </span>
               <span class="meta">{duration(start, end)}</span>
             </div>
@@ -72,8 +72,7 @@ const allProjects = await projects();
       {allProjects.map((p) => (
         <li>
           <span class="main">
-            {p.data.logo && <Logo name={p.data.logo} />}
-            <a class="hl" href={p.data.url}>{p.data.title}</a>
+            {p.data.logo && <Logo name={p.data.logo} />}<a class="hl" href={p.data.url}>{p.data.title}</a>
             <span class="sep">~</span> {p.data.tagline ?? p.data.description}
           </span>
           <span class="meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}</span>
