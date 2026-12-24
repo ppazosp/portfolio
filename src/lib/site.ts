@@ -54,6 +54,10 @@ export async function projects() {
   );
 }
 
+export async function reads() {
+  return (await getCollection('reads', (r) => import.meta.env.DEV || !r.data.draft)).sort((a, b) => a.data.order - b.data.order);
+}
+
 export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }) =>
   d.toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
 

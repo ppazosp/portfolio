@@ -23,7 +23,29 @@ const schema = z
     date: date ?? published ?? created ?? new Date(0),
   }));
 
+// Things on the shelf. `kind` picks the object it becomes: a book, a paper in a
+// clear report cover, a web page in a plastic software case, a video on VHS or
+// audio on CD. Art comes from public/reads/<id>.(webp|jpg) and
+// <id>-spine.webp; whatever is missing is typeset from the title.
+const reads = z.object({
+  kind: z.enum(['book', 'paper', 'page', 'video', 'audio']),
+  title: z.string(),
+  subtitle: z.string().optional(),
+  by: z.string(),
+  year: z.number(),
+  order: z.number(),
+  url: z.string().url().optional(),
+  essay: z.string().optional(), // id of something I wrote about it
+  binding: z.enum(['hardcover', 'paperback']).default('paperback'),
+  size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books)
+  wear: z.number().min(0).max(1).default(0.7), // how used it looks: 0 is new, 1 is read to pieces
+  color: z.string(),
+  ink: z.string().default('#ffffff'),
+  draft: z.boolean().default(false), // drafts show in `pnpm dev` only
+});
+
 export const collections = {
+  reads: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/reads' }), schema: reads }),
   writing: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/writing' }), schema }),
   projects: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/projects' }), schema }),
 };

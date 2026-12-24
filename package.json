@@ -16,6 +16,10 @@
     "@vercel/analytics": "^2.0.1",
     "astro": "^5.16.5",
     "satori": "^0.64.3",
+    "three": "0.180.0",
     "typescript": "^5.9.2"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0"
   }
 }

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
+import Reads from '../components/Reads.astro';
 import { age } from '../lib/age';
 import { site, work, duration, month, writing, projects, formatDate } from '../lib/site';
 
@@ -33,6 +34,8 @@ const allProjects = await projects();
       </svg>
     </p>
   </div>
+
+  <Reads />
 
   <section>
     <h2>Work</h2>
