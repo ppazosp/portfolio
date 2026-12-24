@@ -37,6 +37,7 @@ const reads = z.object({
   url: z.string().url().optional(),
   essay: z.string().optional(), // id of something I wrote about it
   quote: z.string().optional(), // a line I like from it, shown under my note
+  quoteBy: z.string().optional(), // who said it, when it isn't the author
   binding: z.enum(['hardcover', 'paperback']).default('paperback'),
   size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books), from the publisher or a shop
   pages: z.number().int().optional(), // books: how many leaves show, and the thickness when `size` is missing

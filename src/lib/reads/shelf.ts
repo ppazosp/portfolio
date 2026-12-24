@@ -175,7 +175,7 @@ export async function mount(root: HTMLElement) {
   function show(c: Copy | null) {
     note.classList.toggle('on', !!c); under.classList.toggle('on', !!c); stage.classList.toggle('held', !!c); if (!c) return;
     const r = c.m.read, set = (k: string, t = '') => { note.querySelector(k)!.textContent = t; };
-    set('h3', r.title); set('.sub', r.subtitle); set('.by', [r.by, r.year].filter(Boolean).join(', ')); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.words', r.note);
+    set('h3', r.title); set('.sub', r.subtitle); set('.by', [r.by, r.year].filter(Boolean).join(', ')); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.quote-by', r.quoteBy); set('.words', r.note);
     const links = note.querySelector('.links')!; links.replaceChildren();
     const link = (text: string, href: string) => { const a = document.createElement('a'); a.className = 'hl'; a.href = href; a.textContent = text; links.append(a); };
     if (r.url) link({ book: 'See the book', paper: 'Read the paper', page: 'Open the page', film: 'Watch it', video: 'Watch it', audio: 'Listen to it', laptop: 'See it' }[r.kind], r.url);

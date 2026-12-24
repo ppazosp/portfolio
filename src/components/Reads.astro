@@ -45,6 +45,7 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
       <p class="by"></p>
       <p class="words"></p>
       <p class="quote"></p>
+      <p class="quote-by"></p>
       <p class="links"></p>
     </div>
   </div>
@@ -101,6 +102,7 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
   .shelf-note p:empty { display: none; }
   .shelf-note .sub { color: var(--text); text-wrap: pretty; }
   .shelf-note .quote { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.35; color: var(--fg); margin-top: 0.9rem; text-wrap: pretty; }
+  .shelf-note .quote-by { margin-top: 0.4rem; }
   .shelf-note .words { color: var(--fg); margin-top: 0.9rem; }
   .shelf-note .links { margin-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
   .shelf-column .shelf-note { position: absolute; top: 40%; translate: 0 -50%; }

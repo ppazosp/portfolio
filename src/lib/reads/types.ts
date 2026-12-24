@@ -9,6 +9,7 @@ export interface Read {
   essay?: { title: string; href: string };
   note?: string;
   quote?: string;
+  quoteBy?: string;
   pages?: number;
   binding: 'hardcover' | 'paperback';
   size?: [number, number, number];
