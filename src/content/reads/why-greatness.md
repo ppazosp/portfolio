@@ -1,7 +1,6 @@
 ---
 kind: book
 title: Why Greatness Cannot Be Planned
-subtitle: The myth of the objective
 by: Kenneth O. Stanley and Joel Lehman
 year: 2015
 order: 2

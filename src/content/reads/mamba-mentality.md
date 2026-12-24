@@ -1,7 +1,6 @@
 ---
 kind: book
 title: The Mamba Mentality
-subtitle: How I play
 by: Kobe Bryant
 year: 2018
 order: 4

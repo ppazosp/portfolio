@@ -22,7 +22,7 @@ const damp = (a: number, b: number, k: number, dt: number) => lerp(a, b, 1 - Mat
 
 export async function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
-  const stage = $('.shelf'), canvas = $<HTMLCanvasElement>('canvas'), column = $('.shelf-column'), under = $('.shelf-under'), note = $('.shelf-note'), tip = $('.shelf-tip');
+  const stage = $('.shelf'), canvas = $<HTMLCanvasElement>('canvas'), column = $('.shelf-column'), under = $('.shelf-under'), note = $('.shelf-note');
   const reads: Read[] = JSON.parse($('.reads-data').textContent!);
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // throws without WebGL: the page then shows the plain list
   softShadows(); gl.toneMapping = THREE.NeutralToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
@@ -137,9 +137,10 @@ export async function mount(root: HTMLElement) {
   function air({ w, h, t, reach = 0, drop = 0 }: Size) {
     const turn = narrow ? 0.26 : 0.3, body = w * Math.cos(turn) * (drop ? 1.12 : 1) + t * Math.sin(turn), wide = body + reach * Math.cos(turn), tall = h + drop;
     const zoom = Math.max(Math.min(1.42, (stageH * 0.89) / (tall * unit), narrow ? (W * (drop ? 0.74 : 0.66)) / (wide * unit) : 9), Math.min(1, (stageH * 0.5) / (tall * unit)));
-    const px = wide * unit * zoom, left = narrow ? -px / 2 : -300;
+    // lined up with the page's column, or further left where the window is too tight for the words beside it
+    const px = wide * unit * zoom, edge = W / 2 - 20, words = 44 + 250, left = narrow ? -px / 2 : Math.max(-edge, Math.min(-300, edge - words - px));
     // a laptop turns all the way round, to show its screen instead of its lid
-    return { yaw: drop ? Math.PI / 2 + turn * 0.7 : turn - Math.PI / 2, d: dist / zoom, x: left / unit / zoom + body / 2, y: (H / 2 - top - stageH * (narrow ? 0.49 : 0.505)) / unit / zoom + drop / 2, px, left, right: narrow ? px / 2 : Math.max(300, left + px + 44 + 250) };
+    return { yaw: drop ? Math.PI / 2 + turn * 0.7 : turn - Math.PI / 2, d: dist / zoom, x: left / unit / zoom + body / 2, y: (H / 2 - top - stageH * (narrow ? 0.49 : 0.505)) / unit / zoom + drop / 2, px, left, right: narrow ? px / 2 : Math.min(edge, Math.max(300, left + px + words)) };
   }
 
   /** How far each thing still has to run along the steel, and how it leans as it brakes. */
@@ -175,16 +176,16 @@ export async function mount(root: HTMLElement) {
   function show(c: Copy | null) {
     note.classList.toggle('on', !!c); under.classList.toggle('on', !!c); stage.classList.toggle('held', !!c); if (!c) return;
     const r = c.m.read, set = (k: string, t = '') => { note.querySelector(k)!.textContent = t; };
-    set('h3', r.title); set('.sub', r.subtitle); set('.by', [r.by, r.year].filter(Boolean).join(', ')); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.quote-by', r.quoteBy); set('.words', r.note);
+    set('h3', `${r.title}, ${r.by}`); set('.quote', r.quote && `\u201c${r.quote}\u201d`); set('.quote-by', r.quoteBy); set('.words', r.note);
     const links = note.querySelector('.links')!; links.replaceChildren();
     const link = (text: string, href: string) => { const a = document.createElement('a'); a.className = 'hl'; a.href = href; a.textContent = text; links.append(a); };
     if (r.url) link({ book: 'See the book', paper: 'Read the paper', page: 'Open the page', film: 'Watch it', video: 'Watch it', audio: 'Listen to it', laptop: 'See it' }[r.kind], r.url);
     if (r.essay) link(`I wrote about it: ${r.essay.title}`, r.essay.href);
-    if (!narrow) { const f = air(c.size); note.style.left = `${f.px + 44}px`; note.style.width = `${f.right - f.left - f.px - 44}px`; }
+    if (!narrow) { const f = air(c.size); note.style.left = `${300 + f.left + f.px + 44}px`; note.style.width = `${f.right - f.left - f.px - 44}px`; }
   }
   function pick(c: Copy) {
     if (open === c) return put();
-    open = c; hover = null; spin = 0; aim = s + at(c); v = 0; label(null); show(c); wake();
+    open = c; hover = null; spin = 0; aim = s + at(c); v = 0; show(c); wake();
   }
   function put() { if (!open) return; open = null; aim = null; spin = 0; show(null); wake(); }
   const nearest = (id: string) => copies.filter((c) => c.m.read.id === id).sort((a, b) => Math.abs(at(a)) - Math.abs(at(b)))[0];
@@ -206,7 +207,7 @@ export async function mount(root: HTMLElement) {
   addEventListener('pointermove', (ev) => {
     const r = stage.getBoundingClientRect(); ptr.tx = clamp((ev.clientX - r.left) / r.width * 2 - 1, -1, 1); ptr.ty = clamp((ev.clientY - r.top) / r.height * 2 - 1, -1, 1);
     if (drag) {
-      if (!drag.moved && Math.abs(ev.clientX - drag.x) > 5) { drag.moved = true; stage.setPointerCapture(ev.pointerId); stage.classList.add('drag'); aim = open ? aim : null; hover = null; label(null); }
+      if (!drag.moved && Math.abs(ev.clientX - drag.x) > 5) { drag.moved = true; stage.setPointerCapture(ev.pointerId); stage.classList.add('drag'); aim = open ? aim : null; hover = null; }
       if (drag.moved) {
         const dx = ev.clientX - drag.last, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000;
         if (open) { spin = clamp(spin + dx * 0.011, -1.5, 1.2); } else { s -= dx / unit; drag.v = lerp(drag.v, -dx / unit / dt, 0.4); }
@@ -214,7 +215,7 @@ export async function mount(root: HTMLElement) {
       }
       wake();
     } else if (ev.pointerType === 'mouse' && stage.contains(ev.target as Node)) {
-      const c = inNote(ev) ? null : under_(ev); hover = c === open ? null : c; stage.classList.toggle('can', !!c); label(hover, ev.clientX - r.left, ev.clientY - r.top); wake();
+      const c = inNote(ev) ? null : under_(ev); hover = c === open ? null : c; stage.classList.toggle('can', !!c); wake();
     } else if (open) wake();
   });
   const release = (ev: PointerEvent) => {
@@ -224,11 +225,11 @@ export async function mount(root: HTMLElement) {
     const c = under_(ev); if (c) pick(c); else put();
   };
   addEventListener('pointerup', release); addEventListener('pointercancel', release);
-  stage.addEventListener('pointerleave', () => { if (!drag) { hover = null; label(null); wake(); } });
+  stage.addEventListener('pointerleave', () => { if (!drag) { hover = null; wake(); } });
   stage.addEventListener('wheel', (ev) => {
     const d = ev.shiftKey && !ev.deltaX ? ev.deltaY : Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : 0; if (!d) return; // up and down still scroll the page
     ev.preventDefault(); if (open) { if (Math.abs(d) < 12) return; put(); }
-    aim = null; v = 0; s += d / unit; label(null); wake();
+    aim = null; v = 0; s += d / unit; wake();
   }, { passive: false });
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape') put(); });
   root.querySelectorAll<HTMLButtonElement>('.shelf-items button').forEach((b) => {
@@ -237,10 +238,6 @@ export async function mount(root: HTMLElement) {
     b.addEventListener('click', () => { const id = b.dataset.id!; if (open?.m.read.id === id) put(); else pick(nearest(id)); });
   });
   root.querySelectorAll<HTMLButtonElement>('.reads-arrows button').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.dir))));
-  function label(c: Copy | null, x = 0, y = 0) {
-    tip.classList.toggle('on', !!c); if (!c) return; tip.textContent = c.m.read.title;
-    tip.style.transform = `translate(${clamp(x + 14, 8, W - tip.offsetWidth - 8)}px, ${y + 20}px)`;
-  }
 
   // ---- loop: draws only while something moves ------------------------------
 

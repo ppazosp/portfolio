@@ -1,7 +1,6 @@
 ---
 kind: book
 title: Zero to One
-subtitle: Notes on startups, or how to build the future
 by: Peter Thiel with Blake Masters
 year: 2014
 order: 1
