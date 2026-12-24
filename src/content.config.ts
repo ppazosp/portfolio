@@ -40,6 +40,7 @@ const reads = z.object({
   binding: z.enum(['hardcover', 'paperback']).default('paperback'),
   size: z.tuple([z.number(), z.number(), z.number()]).optional(), // width, height, thickness in mm (books), from the publisher or a shop
   pages: z.number().int().optional(), // books: how many leaves show, and the thickness when `size` is missing
+  wear: z.number().min(0).max(1).default(0.7), // how much it has been used: 0 is new, 1 is read to pieces
   finish: z.enum(['matte', 'gloss']).default('matte'), // the laminate on a cover
   color: z.string(),
   ink: z.string().default('#ffffff'),

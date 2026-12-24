@@ -46,7 +46,6 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
       <p class="words"></p>
       <p class="quote"></p>
       <p class="links"></p>
-      <button type="button" class="back-on">Put it back</button>
     </div>
   </div>
 
@@ -77,8 +76,8 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
   .reads-arrows { position: relative; z-index: 2; display: flex; gap: 0.25rem; margin-right: -0.5rem; }
   .reads-arrows button { all: unset; cursor: pointer; display: grid; place-items: center; width: 36px; height: 36px; margin-block: -8px; border-radius: 6px; color: var(--muted); }
   .reads-arrows svg { display: block; width: 18px; height: 18px; }
-  @media (hover: hover) { .reads-arrows button:hover, .shelf-note button:hover { color: var(--fg); } }
-  .reads-arrows button:focus-visible, .shelf-note button:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+  @media (hover: hover) { .reads-arrows button:hover { color: var(--fg); } }
+  .reads-arrows button:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
 
   /* full width; the canvas is taller than the stage, so a book in the air can leave the shelf's frame */
   .shelf { position: relative; height: var(--stage); width: 100vw; margin-inline: calc(50% - 50vw); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -104,7 +103,6 @@ const items: Read[] = (await reads()).map(({ id, body, data: { draft, order, ess
   .shelf-note .quote { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.35; color: var(--fg); margin-top: 0.9rem; text-wrap: pretty; }
   .shelf-note .words { color: var(--fg); margin-top: 0.9rem; }
   .shelf-note .links { margin-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-  .shelf-note button { all: unset; cursor: pointer; margin-top: 0.9rem; padding: 0.25rem 0; color: var(--muted); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 0.25em; }
   .shelf-column .shelf-note { position: absolute; top: 40%; translate: 0 -50%; }
   .shelf-column .shelf-note.on { pointer-events: auto; cursor: auto; user-select: text; -webkit-user-select: text; }
 

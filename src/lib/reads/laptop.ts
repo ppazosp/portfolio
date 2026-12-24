@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint } from './art';
+import type { Marks } from './wear';
 
 const APPLE = 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701';
 type Key = [label: string, width: number];
@@ -46,9 +47,12 @@ function milled({ u = 0, v = 0, w, h, r, low, high, x0, x1, n = 12, holes = [], 
   return mergeGeometries([side, face(x1, high, true), ...(open ? [] : [face(x0, low, false)])]);
 }
 
-export function laptop({ w, h, t }: { w: number; h: number; t: number }, color: string) {
+type Use = <M extends THREE.MeshStandardMaterial>(m: M, use: Partial<Marks>) => M;
+export function laptop({ w, h, t }: { w: number; h: number; t: number }, color: string, use: Use, wear: number) {
   const LID = 0.036, SLIT = 0.004, seam = t / 2 - LID - SLIT, OPEN = 1.9, R = 0.115;
   const metal = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.36 }); // bead-blasted and anodised: smooth, with no grain you could see
+  // carried in a bag every day: a few hairlines you only see in the light; never a bump
+  const shell = use(metal.clone(), { edges: [0, 0, 0, 0], hairs: 0.6, smudges: 0 }), deck = use(metal.clone(), { edges: [0, 0, 0, 0], hairs: 0.3, smudges: 0 });
   const black = new THREE.MeshPhysicalMaterial({ color: '#08080a', roughness: 0.55 }), keycap = new THREE.MeshPhysicalMaterial({ color: '#0d0d0f', roughness: 0.48, sheen: 0.15, sheenRoughness: 0.6 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#020203', roughness: 0.06, envMapIntensity: 0.55 }), polished = new THREE.MeshPhysicalMaterial({ color: '#8f9296', metalness: 1, roughness: 0.07, transparent: true, alphaTest: 0.02 });
   const apple = (fill: string, px = 1400) => paint(0.5, 0.5, (g, a) => { g.translate(a * 0.04, a * 0.04); g.scale(a * 0.92 / 24, a * 0.92 / 24); g.fillStyle = fill; g.fill(new Path2D(APPLE)); }, px);
@@ -86,6 +90,11 @@ export function laptop({ w, h, t }: { w: number; h: number; t: number }, color: 
     }
   }, 620);
   const legends = new THREE.PlaneGeometry(wide, deep).rotateZ(Math.PI).rotateY(Math.PI / 2).translate(seam - 0.0007, first + deep / 2, -w / 2), ink = new THREE.MeshBasicMaterial({ map: print, transparent: true, depthWrite: false, opacity: 0.86 });
+  // the keys you hit most go shiny
+  const polish = legends.clone().translate(-0.0002, 0, 0), shine = new THREE.MeshPhysicalMaterial({ color: '#0b0b0d', roughness: 0.2, transparent: true, depthWrite: false, opacity: wear, alphaMap: paint(wide, deep, (g, a, b) => {
+    const u = a / wide; g.fillStyle = '#000'; g.fillRect(0, 0, a, b);
+    for (const { label, x, y, w: kw, h: kh } of laid) { const k = label === '' ? 0.9 : 'EASTNIORLC'.includes(label) ? 0.85 : ['command', 'return', 'delete', 'shift'].includes(label) ? 0.6 : /^[A-Z]$/.test(label) ? 0.35 : 0; if (!k) continue; g.save(); g.translate((x - left + kw / 2) * u, (y - first + kh / 2) * u); g.scale(kw / kh, 1); const r = kh * 0.46 * u, f = g.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, `rgb(255 255 255 / ${k})`); f.addColorStop(0.55, `rgb(255 255 255 / ${k * 0.7})`); f.addColorStop(1, 'rgb(255 255 255 / 0)'); g.fillStyle = f; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); }
+  }, 300) });
   const spindle = new THREE.CylinderGeometry(0.02, 0.02, w - 0.62, 20).rotateX(Math.PI / 2).translate(seam, 0.012, -w / 2);
   const feet = [[0.3, 0.2], [w - 0.3, 0.2], [0.3, h - 0.2], [w - 0.3, h - 0.2]].map(([u, v]) => new THREE.CylinderGeometry(0.06, 0.055, 0.008, 28).rotateZ(Math.PI / 2).translate(-t / 2 - 0.003, v, -u));
   // headphones on the right; power and two USB-C on the left
@@ -95,9 +104,9 @@ export function laptop({ w, h, t }: { w: number; h: number; t: number }, color: 
   return {
     parts: () => {
       const lower = Object.assign(new THREE.Group(), { name: 'base' }), inner = new THREE.Group(); lower.position.x = seam; inner.position.x = -seam; lower.add(inner);
-      inner.add(mesh(base, metal), mesh(wall(left - 0.012, first - 0.012, wide + 0.024, deep + 0.004, 0.03), metal, false), mesh(floor, black, false), mesh(keys, keycap, false), mesh(legends, ink, false), mesh(under, black, false), mesh(trackpad, metal, false), mesh(ports, black, false), mesh(collar, polished, false), ...feet.map((f) => mesh(f, black, false)));
+      inner.add(mesh(base, deck), mesh(wall(left - 0.012, first - 0.012, wide + 0.024, deep + 0.004, 0.03), metal, false), mesh(floor, black, false), mesh(keys, keycap, false), ...(wear ? [mesh(polish, shine, false)] : []), mesh(legends, ink, false), mesh(under, black, false), mesh(trackpad, metal, false), mesh(ports, black, false), mesh(collar, polished, false), ...feet.map((f) => mesh(f, black, false)));
       const glow = mesh(start, boot, false); glow.renderOrder = 4;
-      return [mesh(lid, metal), mesh(pane, glass, false), mesh(badge, polished, false), mesh(lens, black, false), glow, mesh(spindle, black, false), lower];
+      return [mesh(lid, shell), mesh(pane, glass, false), mesh(badge, polished, false), mesh(lens, black, false), glow, mesh(spindle, black, false), lower];
     },
     open: (g: THREE.Group) => { const lower = g.getObjectByName('base')!; return (k: number) => { lower.rotation.z = OPEN * k; boot.opacity = Math.max(0, k * 4 - 3); }; },
   };

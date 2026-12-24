@@ -101,8 +101,10 @@ export const disc: Draw = (g, w) => {
   g.strokeStyle = 'rgb(255 255 255 / .5)'; g.lineWidth = w * 0.006; g.beginPath(); g.arc(c, c, c * 0.34, 0, 7); g.stroke();
 };
 
-/** The edge of a stack of pages: one line per leaf, so it is as many sheets as the book has. */
-export const leaves = (roll: () => number, count: number): Draw => (g, w, h) => {
+/** The edge of a stack of pages: one line per leaf, so it is as many sheets as the book has. Air browns the ends, thumbs grey the middle. */
+export const leaves = (roll: () => number, count: number, wear: number): Draw => (g, w, h) => {
   g.fillStyle = '#ece5d6'; g.fillRect(0, 0, w, h); const step = w / count;
   for (let i = 0; i < count; i++) { g.fillStyle = `rgb(255 253 246 / ${0.2 + roll() * 0.4})`; g.fillRect(i * step, 0, step * 0.6, h); g.fillStyle = `rgb(96 82 60 / ${0.12 + roll() ** 2 * 0.26})`; g.fillRect((i + 0.7) * step, 0, step * 0.3, h); }
+  const tan = g.createLinearGradient(0, 0, 0, h); [[0, 0.34], [0.05, 0.16], [0.3, 0.07], [0.7, 0.07], [0.95, 0.16], [1, 0.34]].forEach(([k, a]) => tan.addColorStop(k, `rgb(150 108 56 / ${a * wear})`)); g.fillStyle = tan; g.fillRect(0, 0, w, h);
+  const thumb = g.createLinearGradient(0, h * 0.25, 0, h * 0.75); thumb.addColorStop(0, 'rgb(88 78 66 / 0)'); thumb.addColorStop(0.5, `rgb(88 78 66 / ${0.16 * wear})`); thumb.addColorStop(1, 'rgb(88 78 66 / 0)'); g.fillStyle = thumb; g.fillRect(0, 0, w, h);
 };

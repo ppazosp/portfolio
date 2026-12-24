@@ -2,6 +2,7 @@
 // even, light that can't get in where things touch, steel with a grain, and
 // shadows that soften with distance. All of it is drawn here, none is a photo.
 import * as THREE from 'three';
+import type { Worn } from './wear';
 
 /** Repeatable random numbers from a name, so an item always shows the same damage. */
 export function dice(name: string) {
@@ -23,17 +24,26 @@ function noise() {
 
 const place = (s: { vertexShader: string }) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;'); };
 
-/** Settles a material into the room. `size` is the surface in units of 100 mm. */
-export function real<M extends THREE.MeshStandardMaterial>(m: M, size: [number, number], seed: number): M {
-  const uniforms = { uNoise: { value: noise() }, uSize: { value: new THREE.Vector2(...size) }, uSeed: { value: new THREE.Vector2(seed, (seed * 7.31) % 1) } }, d = m as { defines?: Record<string, string> }; d.defines = { ...d.defines, USE_UV: '' };
+/** Settles a material into the room, with its marks of use. `size` is the surface in units of 100 mm, `under` what shows where the print is gone. */
+export function real<M extends THREE.MeshStandardMaterial>(m: M, size: [number, number], seed: number, worn?: Worn, under = '#efebe2'): M {
+  const uniforms = { uNoise: { value: noise() }, uSize: { value: new THREE.Vector2(...size) }, uSeed: { value: new THREE.Vector2(seed, (seed * 7.31) % 1) }, uWorn: { value: worn?.mask ?? null }, uUnder: { value: new THREE.Color(under) } }, d = m as { defines?: Record<string, string> }; d.defines = { ...d.defines, USE_UV: '', ...(worn && { WORN: '' }) }; if (worn?.relief) { m.bumpMap = worn.relief; m.bumpScale = 0.009; }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms); place(s);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform sampler2D uNoise; uniform vec2 uSize, uSeed;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat sheen_ = texture2D(uNoise, vUv * uSize * 0.4 + uSeed).r - 0.5; roughnessFactor = clamp(roughnessFactor + sheen_ * 0.08, 0.04, 1.0);')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform sampler2D uNoise; uniform vec2 uSize, uSeed; uniform sampler2D uWorn; uniform vec3 uUnder;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 used = vec3(0.0);
+        #ifdef WORN
+          used = texture2D(uWorn, vUv).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, uUnder, min(0.92, used.r)); diffuseColor.rgb += used.b * 0.05;
+        #endif`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat sheen_ = texture2D(uNoise, vUv * uSize * 0.4 + uSeed).r - 0.5; roughnessFactor = clamp(roughnessFactor + sheen_ * 0.08 + used.g * 0.16 + used.b * 0.14 + used.r * 0.25, 0.04, 1.0);')
+      .replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>
+        #if defined(USE_CLEARCOAT) && defined(USE_BUMPMAP)
+          clearcoatNormal = normal;
+        #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
-          material.clearcoatRoughness = clamp(material.clearcoatRoughness + sheen_ * 0.08, 0.03, 1.0);
+          material.clearcoatRoughness = clamp(material.clearcoatRoughness + sheen_ * 0.08 + used.g * 0.3 + used.b * 0.2, 0.03, 1.0); material.clearcoat *= 1.0 - min(1.0, used.r);
         #endif`)
       // light can't get in where it meets the shelf
       .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - 0.45 * exp(-max(vAt.y, 0.0) / 0.09) * smoothstep(0.9, 0.2, vAt.z);\n#include <opaque_fragment>');

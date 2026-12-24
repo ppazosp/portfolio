@@ -12,6 +12,8 @@ export interface Read {
   pages?: number;
   binding: 'hardcover' | 'paperback';
   size?: [number, number, number];
+  /** How much it has been used: 0 is new, 1 is read to pieces. */
+  wear: number;
   finish: 'matte' | 'gloss';
   color: string;
   ink: string;

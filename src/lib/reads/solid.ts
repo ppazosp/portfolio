@@ -1,5 +1,5 @@
-// The parts of a book: covers with rolled edges and a hinge, a rounded spine,
-// and a block of leaves.
+// The parts of a book: covers with rolled edges, a hinge and softened corners, a
+// rounded spine, and a block of leaves that no longer sit quite flush.
 import * as THREE from 'three';
 
 type P3 = [number, number, number];

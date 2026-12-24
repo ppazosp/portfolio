@@ -72,7 +72,7 @@ export async function mount(root: HTMLElement) {
   const drop = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.4).translate(0, -0.2, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(0.04, 1, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); for (let k = 0; k <= 8; k++) f.addColorStop(k / 8, `rgb(0 0 0 / ${0.34 * (1 - k / 8) ** 2.4})`); g.fillStyle = f; g.fillRect(0, 0, w, h); }, 128) }));
   drop.position.set(0, -THICK + 0.02, 0.1); scene.add(drop);
 
-  const contact = paint(1, 1, (g, w, h) => { g.filter = 'blur(14px)'; g.fillStyle = '#000'; g.fillRect(30, 30, w - 60, h - 60); }, 128);
+  const contact = paint(1, 1, (g, w, h) => { g.fillStyle = 'rgb(0 0 0 / 0.11)'; for (let i = 0; i < 28; i++) g.fillRect(12 + i, 12 + i, w - 24 - i * 2, h - 24 - i * 2); }, 128);
   /** The photo studio everything reflects: a plain grey sweep and a few feathered softboxes. */
   function studio() {
     const NX = 512, NY = 256, out = new Float32Array(NX * NY * 4), step_ = (a: number, b: number, x: number) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -201,7 +201,7 @@ export async function mount(root: HTMLElement) {
     return ray.intersectObjects(copies.map((c) => c.group), true)[0]?.object.userData.copy ?? null;
   };
   let drag: { x: number; y: number; last: number; t: number; v: number; moved: boolean; touch: boolean } | null = null;
-  const inNote = (ev: Event) => !!(ev.target as HTMLElement).closest?.('a, button, .shelf-note.on');
+  const inNote = (ev: Event) => !!(ev.target as HTMLElement).closest?.('a, .shelf-note.on');
   stage.addEventListener('pointerdown', (ev) => { if (ev.button || inNote(ev)) return; drag = { x: ev.clientX, y: ev.clientY, last: ev.clientX, t: performance.now(), v: 0, moved: false, touch: ev.pointerType === 'touch' }; });
   addEventListener('pointermove', (ev) => {
     const r = stage.getBoundingClientRect(); ptr.tx = clamp((ev.clientX - r.left) / r.width * 2 - 1, -1, 1); ptr.ty = clamp((ev.clientY - r.top) / r.height * 2 - 1, -1, 1);
@@ -237,7 +237,6 @@ export async function mount(root: HTMLElement) {
     b.addEventListener('click', () => { const id = b.dataset.id!; if (open?.m.read.id === id) put(); else pick(nearest(id)); });
   });
   root.querySelectorAll<HTMLButtonElement>('.reads-arrows button').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.dir))));
-  $('.back-on').addEventListener('click', put);
   function label(c: Copy | null, x = 0, y = 0) {
     tip.classList.toggle('on', !!c); if (!c) return; tip.textContent = c.m.read.title;
     tip.style.transform = `translate(${clamp(x + 14, 8, W - tip.offsetWidth - 8)}px, ${y + 20}px)`;

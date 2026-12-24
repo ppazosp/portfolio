@@ -14,4 +14,3 @@ color: '#5e92ba'
 ink: '#0b0b0b'
 essay: pursue-the-1
 ---
-It’s about ambition. It gave me words for a mindset I already had.
