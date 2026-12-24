@@ -30,7 +30,6 @@ const schema = z
 const reads = z.object({
   kind: z.enum(['book', 'paper', 'page', 'film', 'video', 'audio', 'laptop']),
   title: z.string(),
-  subtitle: z.string().optional(),
   by: z.string(),
   year: z.number().optional(),
   order: z.number(),
