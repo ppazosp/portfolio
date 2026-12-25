@@ -63,16 +63,18 @@ export function brushed(m: THREE.MeshPhysicalMaterial, run: { value: number }) {
   return m;
 }
 
-/** Shadows that are sharp where things touch and soften with distance. */
+/** What one item throws on another: sharp where they are close, softer with distance (PCSS). It has to look for what is in the way as far out as it will blur, or the shadow stops short with a hard edge. */
 export function softShadows() {
   const c = THREE.ShaderChunk, key = 'shadowmap_pars_fragment'; if (c[key].includes('penumbra')) return;
   c[key] = c[key].replace('float getShadow(', `
     float penumbra( sampler2D map, vec2 size, vec4 at ) {
+      // the depth of this same surface at each sample, so a wide search never takes it for something in the way
+      vec3 dx = dFdx(at.xyz), dy = dFdy(at.xyz); float area = dx.x * dy.y - dx.y * dy.x; vec2 lean = abs(area) < 1e-12 ? vec2(0.0) : vec2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / area; lean = clamp(lean / size, -0.002, 0.002);
       float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), sum = 0.0, hits = 0.0;
-      for (int i = 0; i < 16; i++) { float r = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.3999632 + turn, z = unpackRGBAToDepth(texture2D(map, at.xy + vec2(cos(a), sin(a)) * r * 34.0 / size)); if (z < at.z) { sum += z; hits += 1.0; } }
+      for (int i = 0; i < 16; i++) { float r = sqrt((float(i) + 0.5) / 16.0), a = float(i) * 2.3999632 + turn; vec2 o = vec2(cos(a), sin(a)) * r * 44.0; float z = unpackRGBAToDepth(texture2D(map, at.xy + o / size)); if (z < at.z + dot(o, lean) - 0.0004) { sum += z - dot(o, lean); hits += 1.0; } }
       if (hits < 0.5) return 1.0;
       float wide = clamp((at.z - sum / hits) * 900.0, 1.6, 44.0), lit = 0.0;
-      for (int i = 0; i < 32; i++) { float r = sqrt((float(i) + 0.5) / 32.0), a = float(i) * 2.3999632 + turn; lit += texture2DCompare(map, at.xy + vec2(cos(a), sin(a)) * r * wide / size, at.z); }
+      for (int i = 0; i < 32; i++) { float r = sqrt((float(i) + 0.5) / 32.0), a = float(i) * 2.3999632 + turn; vec2 o = vec2(cos(a), sin(a)) * r * wide; lit += texture2DCompare(map, at.xy + o / size, at.z + dot(o, lean)); }
       return lit / 32.0;
     }
     float getShadow(`).replace('#if defined( SHADOWMAP_TYPE_PCF )', '#if defined( SHADOWMAP_TYPE_PCF )\nreturn mix( 1.0, penumbra( shadowMap, shadowMapSize, shadowCoord ), shadowIntensity );');
