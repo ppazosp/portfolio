@@ -10,9 +10,10 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { paint } from './art';
 import { build, type Model, type Size } from './objects';
 import type { Read } from './types';
+import { depth, shade } from './shade';
 import { brushed, dice, softShadows } from './surface';
 
-interface Copy { m: Model; size: Size; c: number; slot: number; group: THREE.Group; slide?: (k: number) => void; ghost: THREE.Mesh; blob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; turn: number; p: number; lift: number; pull: number; lag: number; layer: number }
+interface Copy { m: Model; size: Size; c: number; slot: number; group: THREE.Group; slide?: (k: number) => void; ghost: THREE.Mesh; shade: ReturnType<typeof shade>; turn: number; p: number; lift: number; pull: number; lag: number; layer: number }
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const smooth = (a: number, b: number, x: number) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
@@ -51,15 +52,13 @@ export async function mount(root: HTMLElement) {
   const steel = brushed(new THREE.MeshPhysicalMaterial({ color: '#e6e8eb', metalness: 1, roughness: 0.2, clearcoat: 0.35, clearcoatRoughness: 0.12 }), run);
   const ledge = new THREE.Mesh(new THREE.ExtrudeGeometry(profile, { depth: 80, bevelEnabled: false, curveSegments: 24 }).rotateY(-Math.PI / 2).translate(40, 0, 0), steel);
   scene.add(ledge);
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(80, DEEP + LIP - THICK / 2).rotateX(-Math.PI / 2).translate(0, 0.004, (LIP - THICK / 2 - DEEP) / 2), new THREE.ShadowMaterial({ opacity: 0.4 }));
-  catcher.receiveShadow = true; catcher.renderOrder = 1; scene.add(catcher);
   // what stands on polished steel shows in it, smeared a little by the brushing
   const mirror = new Reflector(new THREE.PlaneGeometry(80, DEEP + LIP - THICK / 2), { textureWidth: 1024, textureHeight: 512, multisample: 4, shader: {
     name: 'BrushedMirror', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vP; void main() { vP = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; varying vec4 vP;
-      void main() { vec2 uv = vP.xy / vP.w; vec4 c = vec4(0.0); for (int i = -4; i <= 4; i++) c += texture2D(tDiffuse, uv + vec2(0.0, float(i) * 0.006)); c /= 9.0;
-        if (c.a < 0.004) discard; gl_FragColor = vec4(c.rgb / c.a, c.a * 0.42);
+      void main() { vec2 uv = vP.xy / vP.w; vec4 c = vec4(0.0); for (int i = -4; i <= 4; i++) for (int j = -2; j <= 2; j++) c += texture2D(tDiffuse, uv + vec2(float(j) * 0.0016, float(i) * 0.006)); c /= 45.0;
+        if (c.a < 0.004) discard; gl_FragColor = vec4(c.rgb / c.a, c.a * 0.36);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -67,12 +66,11 @@ export async function mount(root: HTMLElement) {
   (mirror.material as THREE.ShaderMaterial).transparent = true; (mirror.material as THREE.ShaderMaterial).depthWrite = false;
   mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0.002, (LIP - THICK / 2 - DEEP) / 2); scene.add(mirror);
   const drawMirror = mirror.onBeforeRender;
-  mirror.onBeforeRender = function (...a) { ledge.visible = catcher.visible = false; drawMirror.apply(this, a); ledge.visible = catcher.visible = true; };
+  mirror.onBeforeRender = function (...a) { ledge.visible = false; drawMirror.apply(this, a); ledge.visible = true; };
   // the shadow it drops on the page
   const drop = new THREE.Mesh(new THREE.PlaneGeometry(80, 0.4).translate(0, -0.2, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(0.04, 1, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); for (let k = 0; k <= 8; k++) f.addColorStop(k / 8, `rgb(0 0 0 / ${0.34 * (1 - k / 8) ** 2.4})`); g.fillStyle = f; g.fillRect(0, 0, w, h); }, 128) }));
   drop.position.set(0, -THICK + 0.02, 0.1); scene.add(drop);
 
-  const contact = paint(1, 1, (g, w, h) => { g.fillStyle = 'rgb(0 0 0 / 0.11)'; for (let i = 0; i < 28; i++) g.fillRect(12 + i, 12 + i, w - 24 - i * 2, h - 24 - i * 2); }, 128);
   /** The photo studio everything reflects: a plain grey sweep and a few feathered softboxes. */
   function studio() {
     const NX = 512, NY = 256, out = new Float32Array(NX * NY * 4), step_ = (a: number, b: number, x: number) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -94,7 +92,7 @@ export async function mount(root: HTMLElement) {
   }
   function room() {
     const pm = new THREE.PMREMGenerator(gl), sky = studio(); scene.environment?.dispose(); scene.environment = pm.fromEquirectangular(sky).texture; pm.dispose(); sky.dispose();
-    scene.environmentIntensity = dark ? 0.85 : 0.68; key.intensity = dark ? 3.1 : 2.3; rim.intensity = dark ? 1.5 : 0.7; fill.intensity = dark ? 0.55 : 0.75; drop.visible = !dark; (catcher.material as THREE.ShadowMaterial).opacity = dark ? 0.55 : 0.26;
+    scene.environmentIntensity = dark ? 0.85 : 0.68; key.intensity = dark ? 3.1 : 2.3; rim.intensity = dark ? 1.5 : 0.7; fill.intensity = dark ? 0.55 : 0.75; drop.visible = !dark; depth.uRoom.value = dark ? 0.8 : 0.6; depth.uLamp.value = dark ? 0.5 : 0.26;
   }
 
   // ---- layout --------------------------------------------------------------
@@ -116,15 +114,14 @@ export async function mount(root: HTMLElement) {
     // long enough that nothing is ever seen at both ends; what stands deeper needs more
     L = Math.max(natural, ...models.map((m, k) => (W / unit) * (1 + (m.size.w * Math.cos(turns[k])) / dist) + slots[k] + 0.2));
     gap = (L - natural) / models.length;
-    for (const c of copies) { scene.remove(c.group, c.blob); c.blob.material.dispose(); }
+    for (const c of copies) { scene.remove(c.group, c.shade.mesh); c.shade.mesh.geometry.dispose(); c.shade.mesh.material.dispose(); }
     copies = []; let x = 0;
     models.forEach((m, k) => {
       const { w, h, t } = m.size, body = m.copy();
-      // while it is in the air something must still throw its shadow on the shelf
+      // while it is in the air something must still throw its shadow on its neighbours
       const ghost = new THREE.Mesh(new THREE.BoxGeometry(t, h, w).translate(0, h / 2, -w / 2), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); ghost.castShadow = true; ghost.visible = false; ghost.raycast = () => {}; body.group.add(ghost);
-      const blob = new THREE.Mesh(new THREE.PlaneGeometry(t + 0.3, w + 0.3).rotateX(-Math.PI / 2).translate(0, 0, -w / 2), new THREE.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false })); blob.renderOrder = 1; blob.position.y = 0.006;
-      const copy: Copy = { m, size: m.size, c: x + slots[k] / 2, slot: slots[k], ...body, ghost, blob, turn: turns[k], p: 0, lift: 0, pull: 0, lag: 0, layer: 0 };
-      copy.group.traverse((o) => { o.userData.copy = copy; }); scene.add(copy.group, blob); copies.push(copy); x += slots[k];
+      const copy: Copy = { m, size: m.size, c: x + slots[k] / 2, slot: slots[k], ...body, ghost, shade: shade({ ...m.size, round: m.size.drop ? 0.07 : m.read.binding === 'hardcover' ? 0.05 : 0 }, key.position, DEEP, LIP - THICK / 2), turn: turns[k], p: 0, lift: 0, pull: 0, lag: 0, layer: 0 };
+      copy.group.traverse((o) => { o.userData.copy = copy; }); scene.add(copy.group, copy.shade.mesh); copies.push(copy); x += slots[k];
       x += gap;
     });
     // it opens on the middle of the collection, or on a phone at its first pair
@@ -166,8 +163,7 @@ export async function mount(root: HTMLElement) {
       q.setFromAxisAngle(ALONG, run_.lean).multiply(q1.setFromAxisAngle(ACROSS, f ? (-tilt + ptr.y * 0.1) * go : 0)).multiply(q1.setFromAxisAngle(UP, yaw));
       if (f) a0.lerp(a1.set(f.x, f.y, -f.d).applyQuaternion(cam.quaternion).add(cam.position), go);
       c.group.quaternion.copy(q); c.group.position.copy(a0).sub(mid.set(0, h / 2, -w / 2).applyQuaternion(q));
-      const away = smooth(0.05, 0.5, c.p); c.slide?.(c.size.drop ? ease(0.5, 1, c.p) : smooth(0.72, 1, c.p));
-      c.blob.position.set(c.group.position.x, c.blob.position.y, c.group.position.z); c.blob.rotation.y = yaw; c.blob.material.opacity = (dark ? 0.75 : 0.5) * (1 - away); c.blob.visible = away < 1;
+      c.shade.follow(a0, yaw); c.slide?.(c.size.drop ? ease(0.5, 1, c.p) : smooth(0.72, 1, c.p));
     }
   }
 
